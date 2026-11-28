@@ -1,10 +1,15 @@
 {
   "name": "openbot-azflow-windows",
-  "version": "1.0.0",
-  "description": "OpenBot Windows 10 22H2+ / Windows 11 (x64) Single-Agent Azure & Power Automate Flow Architect with Local Ollama Runtime, 40 SQLite Graph Flows, and 18 On-Demand Skills.",
+  "version": "1.1.0-azflow",
+  "description": "OpenBot AzFlow Windows (x64) — Open-Source Single-Agent Azure & Power Automate Flow Architect with Pre-Configured Local Ollama Runtime, 40 SQLite Graph Flows, 18 On-Demand Skills with Re-Trigger, and LGPD Privacy-by-Design.",
   "private": false,
   "type": "module",
-  "license": "MIT",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CRIZANTE1/openbot-azflow-windows.git"
+  },
+  "homepage": "https://github.com/CRIZANTE1/openbot-azflow-windows#readme",
   "bin": {
     "azflow-cli": "./resources/cli/azflow-cli.mjs"
   },
