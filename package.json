@@ -17,11 +17,14 @@
     "node": ">=22.0.0"
   },
   "scripts": {
+    "test": "bun test ./tests/azflow-e2e.test.ts",
+    "test:watch": "bun test --watch ./tests/azflow-e2e.test.ts",
     "status": "node ./resources/cli/azflow-cli.mjs status",
     "flows:list": "node ./resources/cli/azflow-cli.mjs flows list",
     "skills:list": "node ./resources/cli/azflow-cli.mjs skills list",
     "guardrails": "node ./resources/cli/azflow-cli.mjs guardrails",
     "mcp:serve": "node ./resources/cli/azflow-cli.mjs mcp",
+    "build:exe": "mkdir -p dist/release && bun build ./scripts/windows-installer-main.ts --compile --target=bun-windows-x64 --outfile ./dist/release/OpenBot-AzFlow-Windows-Setup-x64.exe && bun build ./scripts/azflow-win-standalone.ts --compile --target=bun-windows-x64 --outfile ./dist/release/azflow-cli-win-x64.exe",
     "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build_openbot_windows.ps1",
     "prepare:mac": "bash ./build_openbot_win_from_mac.sh"
   },

@@ -1,0 +1,50 @@
+name: CI — Windows x64 Installer, SQLite Graph, LGPD & Security Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-verify-windows:
+    name: Test & Build (.exe) on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun Runtime
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js 22 (for node:sqlite CLI verification)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Automated Test Suite (Unit + SQLite Graph + Lazy Skills + Guardrails + LGPD + Security)
+        run: bun test ./tests/azflow-e2e.test.ts
+
+      - name: Compile Windows x64 Executables (.exe)
+        run: |
+          mkdir -p dist/ci
+          bun build ./scripts/windows-installer-main.ts --compile --target=bun-windows-x64 --outfile ./dist/ci/OpenBot-AzFlow-Windows-Setup-x64.exe
+          bun build ./scripts/azflow-win-standalone.ts --compile --target=bun-windows-x64 --outfile ./dist/ci/azflow-cli-win-x64.exe
+
+      - name: Execute Native Windows .exe Binaries (on windows-latest)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          .\dist\ci\OpenBot-AzFlow-Windows-Setup-x64.exe --version
+          .\dist\ci\azflow-cli-win-x64.exe status
+          .\dist\ci\azflow-cli-win-x64.exe skill execute build-flow
+          .\dist\ci\azflow-cli-win-x64.exe guardrail "Quero automatizar e-mails e avisos no Teams"
+          .\dist\ci\azflow-cli-win-x64.exe lgpd-redact "Cliente CPF 123.456.789-00 email contato@empresa.com.br"
