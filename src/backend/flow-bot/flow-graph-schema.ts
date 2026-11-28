@@ -22,6 +22,7 @@ export interface AzFlowBlockRow {
   operation_id: string;
   summary: string;
   wdl_template_json: string;
+  input_schema_json?: string;
 }
 
 export interface AzFlowRow {
@@ -93,7 +94,8 @@ CREATE TABLE IF NOT EXISTS az_flow_blocks (
   connector_id TEXT NOT NULL,
   operation_id TEXT NOT NULL,
   summary TEXT NOT NULL,
-  wdl_template_json TEXT NOT NULL
+  wdl_template_json TEXT NOT NULL,
+  input_schema_json TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS az_flows (

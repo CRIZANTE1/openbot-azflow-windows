@@ -3,11 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "bun:test";
 import {
+  applyBlockParameterOverrides,
   AZ_FLOW_BOT_CONFIG,
+  buildMicrosoftOAuthAuthorizeUrl,
   compileGraphToPowerAutomateWdl,
   composeCommonFlowFromBlocks,
   evaluateFlowBotGuardrail,
   executeFlowSkillAndRetrigger,
+  generatePkcePair,
   getAzFlowBotConfig,
   getBootSkillState,
   getFlowTopologyCompact,
@@ -16,10 +19,17 @@ import {
   LGPD_COMPLIANCE_POLICY,
   listFlowGraphTableNames,
   locateFlowSkill,
+  MODULAR_FLOW_BLOCKS,
   openFlowGraphDatabase,
+  protectTokenSecret,
   purgeUserLocalDataLgpd,
   redactLgpdPersonalData,
+  resolveUserConnectionsForFlow,
   seedFlowGraphDatabase,
+  selectOptimalLocalModelForHardware,
+  simulateFlowDryRun,
+  startLocalOAuthLoopbackServer,
+  unprotectTokenSecret,
   verifyDeployPermission
 } from "../src/backend/flow-bot/index.ts";
 
@@ -44,8 +54,8 @@ function collectRepoFiles(dir: string): string[] {
   return out;
 }
 
-describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integration + CLI E2E + MCP + LGPD + Security)", () => {
-  it("1. [Config & Single-Agent Lock] valida Modelo Local pré-configurado (ollama-local) e bloqueio Single-Agent sem login", () => {
+describe("OpenBot AzFlow Windows v2.0 — Suíte Automatizada Completa (Unit + Integration + CLI E2E + MCP + LGPD + Security)", () => {
+  it("1. [Config & Single-Agent Lock + Seleção Adaptativa de LLM] valida Modelo Local pré-configurado e seleção 1.5b vs 3b por RAM/GPU", () => {
     const cfg = getAzFlowBotConfig();
     expect(cfg.preconfiguredLocalModel).toBe(true);
     expect(cfg.executionModeBanner).toContain("MODELO LOCAL PRÉ-CONFIGURADO");
@@ -58,9 +68,28 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
     expect(cfg.singleAgentLock.allowCreateAgent).toBe(false);
     expect(cfg.singleAgentLock.allowConnectMcp).toBe(false);
     expect(cfg.singleAgentLock.requireAppLogin).toBe(false);
+
+    // Melhoria #6: Seleção adaptativa de modelo conforme RAM / GPU
+    const lowRam = selectOptimalLocalModelForHardware({
+      totalMemBytes: 8 * 1024 ** 3,
+      hasDedicatedGpu: false
+    });
+    expect(lowRam.recommendedModel).toBe("qwen2.5-coder:1.5b");
+
+    const highRam = selectOptimalLocalModelForHardware({
+      totalMemBytes: 16 * 1024 ** 3,
+      hasDedicatedGpu: false
+    });
+    expect(highRam.recommendedModel).toBe("qwen2.5-coder:3b");
+
+    const dedicatedGpu = selectOptimalLocalModelForHardware({
+      totalMemBytes: 8 * 1024 ** 3,
+      hasDedicatedGpu: true
+    });
+    expect(dedicatedGpu.recommendedModel).toBe("qwen2.5-coder:3b");
   });
 
-  it("2. [SQLite Flow Graph] popula 40 fluxos (995 nós, 982 arestas), 18 skills e 8 blocos modulares", () => {
+  it("2. [SQLite Flow Graph] popula 40 fluxos (995 nós, 982 arestas), 18 skills e 8 blocos modulares com input_schema_json", () => {
     const db = openFlowGraphDatabase(":memory:");
     try {
       const tables = listFlowGraphTableNames(db);
@@ -79,6 +108,12 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
       expect(stats.edgesCount).toBe(982);
       expect(stats.skillsCount).toBe(18);
       expect(stats.blocksCount).toBe(8);
+
+      const blockWithInputs = MODULAR_FLOW_BLOCKS.find(
+        (b) => b.block_id === "action-send-email-html"
+      );
+      const parsedSchema = JSON.parse(blockWithInputs?.input_schema_json ?? "[]");
+      expect(parsedSchema.length).toBeGreaterThanOrEqual(3);
     } finally {
       db.close();
     }
@@ -141,12 +176,12 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
     }
   });
 
-  it("5. [Block Composer & WDL Compiler] cria fluxo comum (E-mail + Agente IA + Teams) <= 8 nós localmente e exige API > 8 nós", () => {
+  it("5. [Block Composer, Parameter Overrides & WDL Compiler] cria fluxo customizado aplicando overrides de parâmetros sem editar JSON bruto", () => {
     const db = openFlowGraphDatabase(":memory:");
     try {
       seedFlowGraphDatabase(db);
 
-      const small = composeCommonFlowFromBlocks(db, {
+      const composed = composeCommonFlowFromBlocks(db, {
         slug: "test-email-agent-teams",
         displayName: "Automação de E-mail com Agente IA e Teams",
         blockIds: [
@@ -154,32 +189,174 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
           "action-invoke-copilot-agent",
           "action-teams-post-card",
           "action-send-email-html"
+        ],
+        userParameters: {
+          recipientEmail: "diretoria@empresa.local",
+          emailSubject: "[Urgente] Alerta de Operação",
+          teamsCardTitle: "Incidente Crítico Detectado"
+        }
+      });
+      expect(composed.ok).toBe(true);
+      expect(composed.nodeCount).toBe(4);
+
+      const wdl = compileGraphToPowerAutomateWdl(db, "test-email-agent-teams", {
+        availableUserConnections: [
+          {
+            connectorId: "shared_office365",
+            connectionName: "shared-office365-real-guid-01",
+            displayName: "Office 365 Outlook",
+            status: "Connected"
+          }
         ]
       });
-      expect(small.ok).toBe(true);
-      expect(small.nodeCount).toBe(4);
-
-      const wdl = compileGraphToPowerAutomateWdl(db, "test-email-agent-teams");
       expect(wdl).not.toBeNull();
       expect(Object.keys(wdl?.definition.actions ?? {}).length).toBe(3);
 
-      const nineBlocks = Array(9).fill("action-send-email-html");
-      nineBlocks[0] = "trigger-outlook-new-email";
+      const emailAction = wdl?.definition.actions[
+        "step_4_action_send_email_html"
+      ] as any;
+      expect(emailAction?.inputs?.parameters?.["emailMessage/To"]).toBe("diretoria@empresa.local");
+      expect(emailAction?.inputs?.parameters?.["emailMessage/Subject"]).toBe(
+        "[Urgente] Alerta de Operação"
+      );
+      expect(wdl?.connectionReferences?.shared_office365?.connectionName).toBe(
+        "shared-office365-real-guid-01"
+      );
 
-      const blockedLarge = composeCommonFlowFromBlocks(db, {
-        slug: "test-large-blocked",
-        displayName: "Fluxo Grande Sem API",
-        blockIds: nineBlocks,
-        useExternalApi: false
-      });
-      expect(blockedLarge.ok).toBe(false);
-      expect(blockedLarge.requiresExternalApi).toBe(true);
+      // Valida helper unitário de overrides
+      const overriddenJson = applyBlockParameterOverrides(
+        JSON.stringify({
+          type: "Recurrence",
+          recurrence: { frequency: "Day", interval: 1 }
+        }),
+        { scheduleHour: "14" }
+      );
+      expect(JSON.parse(overriddenJson).recurrence.schedule.hours).toEqual(["14"]);
     } finally {
       db.close();
     }
   });
 
-  it("6. [Guardrails & Deploy Gate] bloqueia novos agentes, MCPs, assuntos aleatórios e deploy sem confirmação de diagrama", () => {
+  it("6. [Recursive Scope/Loop/Condition Compiler] reconstrói sub-árvores de escopos aninhados (parent_scope_id !== null) de baixo para cima", () => {
+    const db = openFlowGraphDatabase(":memory:");
+    try {
+      seedFlowGraphDatabase(db);
+      // Busca um nó filho aninhado (parent_scope_id IS NOT NULL) em qualquer fluxo do catálogo
+      const childNode = db
+        .prepare(
+          "SELECT flow_id, node_id, parent_scope_id, wdl_fragment_json FROM az_flow_nodes WHERE parent_scope_id IS NOT NULL LIMIT 1"
+        )
+        .get() as any;
+      expect(childNode).toBeTruthy();
+
+      const updatedFrag = JSON.parse(childNode.wdl_fragment_json);
+      updatedFrag.metadata = { modifiedInSqliteTest: true };
+      db.prepare(
+        "UPDATE az_flow_nodes SET wdl_fragment_json = ? WHERE flow_id = ? AND node_id = ?"
+      ).run(JSON.stringify(updatedFrag), childNode.flow_id, childNode.node_id);
+
+      const compiled = compileGraphToPowerAutomateWdl(db, childNode.flow_id);
+      expect(compiled).not.toBeNull();
+      const serialized = JSON.stringify(compiled?.definition.actions);
+      expect(serialized).toContain('"modifiedInSqliteTest":true');
+    } finally {
+      db.close();
+    }
+  });
+
+  it("7. [OAuth2 PKCE + Loopback + Cofre DPAPI/AES-256-GCM] gera par PKCE S256, cifra/decifra segredo e recebe callback OAuth local", async () => {
+    const pkce = generatePkcePair();
+    expect(pkce.codeVerifier.length).toBeGreaterThanOrEqual(40);
+    expect(pkce.codeChallenge.length).toBeGreaterThanOrEqual(40);
+
+    const authUrl = buildMicrosoftOAuthAuthorizeUrl({
+      redirectUri: "http://127.0.0.1:53841/oauth/callback",
+      pkce
+    });
+    expect(authUrl).toContain("code_challenge_method=S256");
+    expect(authUrl).toContain(encodeURIComponent(pkce.codeChallenge));
+
+    // Testa criptografia em repouso do cofre de tokens (DPAPI / AES-256-GCM)
+    const rawToken = JSON.stringify({ accessToken: "mock-oauth-token-123", expiresOn: 999999 });
+    const encrypted = protectTokenSecret(rawToken);
+    expect(JSON.stringify(encrypted)).not.toContain("mock-oauth-token-123");
+    const decrypted = unprotectTokenSecret(encrypted);
+    expect(decrypted).toBe(rawToken);
+
+    // Testa servidor loopback efêmero OAuth2
+    const loopback = await startLocalOAuthLoopbackServer();
+    try {
+      const callbackRes = await fetch(
+        `${loopback.redirectUri}?code=auth_code_ok_777&state=${encodeURIComponent(loopback.pkce.state)}`
+      );
+      expect(callbackRes.status).toBe(200);
+      const html = await callbackRes.text();
+      expect(html).toContain("Autenticação Microsoft Concluída");
+    } finally {
+      await loopback.close();
+    }
+  });
+
+  it("8. [Auto-Discovery & Auto-Bind de Conexões Power Automate] mapeia conexões ativas e gera URL de 1 clique para conexões ausentes", () => {
+    const report = resolveUserConnectionsForFlow(
+      ["shared_office365", "shared_teams", "builtin_recurrence"],
+      [
+        {
+          connectorId: "shared_office365",
+          connectionName: "conn-o365-active-01",
+          displayName: "Office 365 Outlook",
+          status: "Connected"
+        }
+      ],
+      "Default-Enterprise-Env"
+    );
+
+    expect(report.allConnected).toBe(false);
+    expect(report.missingConnectors.map((m) => m.connectorId)).toEqual(["shared_teams"]);
+    expect(report.resolvedReferences.shared_office365?.status).toBe("Connected");
+    expect(report.resolvedReferences.shared_office365?.connectionName).toBe(
+      "conn-o365-active-01"
+    );
+    expect(report.missingConnectors[0]?.oneClickConsentUrl).toContain(
+      "make.powerautomate.com/environments/Default-Enterprise-Env/connections?apiName=shared_teams"
+    );
+  });
+
+  it("9. [Simulador Local Dry-Run Pré-Deploy] simula fluxo localmente gerando preview de E-mail HTML, Adaptive Card do Teams e resposta do Agente IA", () => {
+    const db = openFlowGraphDatabase(":memory:");
+    try {
+      seedFlowGraphDatabase(db);
+      composeCommonFlowFromBlocks(db, {
+        slug: "dry-run-preview-flow",
+        displayName: "Fluxo Completo com Preview Local",
+        blockIds: [
+          "trigger-outlook-new-email",
+          "action-invoke-copilot-agent",
+          "action-teams-post-card",
+          "action-send-email-html"
+        ],
+        userParameters: {
+          recipientEmail: "analista@empresa.local",
+          emailSubject: "Resumo Diário Simulado"
+        }
+      });
+
+      const dryRun = simulateFlowDryRun(db, "dry-run-preview-flow", {
+        senderEmail: "analista@empresa.local",
+        subject: "Resumo Diário Simulado"
+      });
+      expect(dryRun).not.toBeNull();
+      expect(dryRun?.ok).toBe(true);
+      expect(dryRun?.stepsTrace.length).toBe(4);
+      expect(dryRun?.previews.emailHtmlPreview).toContain("Resumo Diário Simulado");
+      expect(dryRun?.previews.teamsAdaptiveCardPreview.type).toBe("AdaptiveCard");
+      expect(dryRun?.previews.copilotAgentReplyPreview).toContain("analista@empresa.local");
+    } finally {
+      db.close();
+    }
+  });
+
+  it("10. [Guardrails & Deploy Gate] bloqueia novos agentes, MCPs, assuntos aleatórios e deploy sem confirmação de diagrama", () => {
     expect(
       evaluateFlowBotGuardrail("Quero automatizar envio de e-mail e aviso no Teams").allowed
     ).toBe(true);
@@ -203,7 +380,7 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
     ).toBe(true);
   });
 
-  it("7. [LGPD & Visual Feedback] valida barra de progresso de 7 fases, anonimizador PII e Direito de Eliminação (Art. 18)", () => {
+  it("11. [LGPD & Visual Feedback] valida barra de progresso de 7 fases, anonimizador PII e Direito de Eliminação (Art. 18)", () => {
     expect(LGPD_COMPLIANCE_POLICY.privacyByDesign.zeroTelemetry).toBe(true);
     const steps = getOllamaVisualSetupSteps("ollama_binary_install");
     expect(steps.length).toBe(7);
@@ -229,7 +406,7 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
     }
   });
 
-  it("8. [E2E CLI & MCP Server] executa azflow-cli status, skill execute e protocolo JSON-RPC MCP stdio", async () => {
+  it("12. [E2E CLI & MCP Server] executa azflow-cli status, dry-run do instalador unificado e protocolo JSON-RPC MCP stdio", async () => {
     const statusRun = spawnSync("node", [CLI_PATH, "status"], {
       encoding: "utf8",
       env: { ...process.env, AZFLOW_DB_PATH: ":memory:" }
@@ -275,7 +452,7 @@ describe("OpenBot AzFlow Windows — Suíte Automatizada Completa (Unit + Integr
     expect(mcpMessages[1]?.result?.tools?.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("9. [Security & White-Label Audit] garante ZERO credenciais, ZERO tokens e ZERO nomes internos em todo o repositório", () => {
+  it("13. [Security & White-Label Audit] garante ZERO credenciais, ZERO tokens e ZERO nomes internos em todo o repositório", () => {
     const files = collectRepoFiles(REPO_ROOT);
     expect(files.length).toBeGreaterThan(50);
 

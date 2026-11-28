@@ -1,12 +1,11 @@
 #!/usr/bin/env bun
 /**
- * OpenBot AzFlow Windows Setup (x64) — Native Windows Installer Executable (.exe)
- * - Displays LGPD (Lei 13.709/2018) Privacy-by-Design notice & consent
- * - Checks Windows 10 22H2 (Build 19045+) / Windows 11 64-bit compatibility
- * - Auto-installs Ollama for Windows (winget / OllamaSetup.exe) with visual progress feedback
- * - Starts local Ollama loopback server (127.0.0.1:11434) and pulls qwen2.5-coder:1.5b
- * - Provisions %LOCALAPPDATA%\Programs\OpenBot-AzFlow with SQLite Graph DB (40 flows, 995 nodes, 982 edges, 18 skills)
- * - Creates Windows Desktop Shortcut and launches the Single-Agent AzFlow UI
+ * OpenBot AzFlow Windows Setup & Unified CLI (x64) — v2.0.0-azflow
+ * Unified Single Binary (OpenBot-AzFlow-Windows-Setup-x64.exe):
+ * - Interactive Windows GUI Installer (System.Windows.Forms LGPD Consent + Progress + Desktop .lnk Shortcut)
+ * - Hardware-Adaptive Local Model Selection (qwen2.5-coder:1.5b on 8GB RAM / qwen2.5-coder:3b on 16GB+ RAM)
+ * - Built-in CLI & Dry-Run Sandbox (<status|flows|graph|skills|skill|blocks|dry-run|oauth-url|resolve-connections|guardrail|lgpd-redact|verify-deploy>)
+ * - 100% Local Processing (SQLite + Ollama Loopback 127.0.0.1:11434) & Zero Telemetry (LGPD Lei 13.709/2018)
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -14,10 +13,41 @@ import os from "node:os";
 import path from "node:path";
 import catalogData from "../resources/flow-scripts/az-flows-graph-catalog.json";
 import skillsIndexData from "../resources/flow-skills/index.json";
+import {
+  AZ_FLOW_BOT_CONFIG,
+  buildMicrosoftOAuthAuthorizeUrl,
+  evaluateFlowBotGuardrail,
+  generatePkcePair,
+  getBootSkillState,
+  LGPD_COMPLIANCE_POLICY,
+  MODULAR_FLOW_BLOCKS,
+  openFlowGraphDatabase,
+  redactLgpdPersonalData,
+  resolveUserConnectionsForFlow,
+  seedFlowGraphDatabase,
+  selectOptimalLocalModelForHardware,
+  simulateFlowDryRun,
+  verifyDeployPermission
+} from "../src/backend/flow-bot/index.ts";
 
-const VERSION = "1.1.0-azflow";
-const OLLAMA_MODEL = process.env.OPENBOT_LOCAL_LLM_MODEL || "qwen2.5-coder:1.5b";
+const VERSION = "2.0.0-azflow";
 const OLLAMA_INSTALLER_URL = "https://ollama.com/download/OllamaSetup.exe";
+
+const CLI_SUBCOMMANDS = new Set([
+  "status",
+  "flows",
+  "graph",
+  "skills",
+  "skill",
+  "blocks",
+  "dry-run",
+  "oauth-url",
+  "resolve-connections",
+  "guardrail",
+  "guardrails",
+  "lgpd-redact",
+  "verify-deploy"
+]);
 
 function renderProgressBar(percent: number, stepLabel: string, detail: string): void {
   const width = 32;
@@ -37,13 +67,265 @@ function resolveInstallDir(): string {
   return path.join(os.homedir(), "OpenBot", "AzFlow-Windows-Distribution");
 }
 
+function showWindowsNativeLgpdDialog(selectedModel: string, totalRamGb: number): boolean {
+  if (process.platform !== "win32") return true;
+  const psScript = `
+Add-Type -AssemblyName System.Windows.Forms
+$msg = "Bem-vindo ao OpenBot AzFlow Windows (${VERSION})!\\n\\n" +
+       "• Modelo Local Adaptativo Detectado: ${selectedModel} (${totalRamGb} GB RAM)\\n" +
+       "• Grafo SQLite Embarcado: 40 Fluxos, 995 Nos, 982 Arestas e 18 Skills\\n" +
+       "• Conformidade LGPD (Lei 13.709/2018): Processamento 100% Local (127.0.0.1:11434), Zero Telemetria e Cofre DPAPI.\\n\\n" +
+       "Deseja confirmar o termo de privacidade LGPD e iniciar a instalacao?"
+$res = [System.Windows.Forms.MessageBox]::Show($msg, "OpenBot AzFlow Windows Setup (x64)", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Information)
+if ($res -eq [System.Windows.Forms.DialogResult]::Yes) { exit 0 } else { exit 1 }
+`;
+  const result = spawnSync(
+    "powershell.exe",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psScript],
+    { stdio: "ignore" }
+  );
+  return result.status === 0;
+}
+
+function createWindowsDesktopShortcut(installDir: string): void {
+  if (process.platform !== "win32") return;
+  const desktopDir = path.join(os.homedir(), "Desktop");
+  const shortcutPath = path.join(desktopDir, "OpenBot AzFlow Windows.lnk");
+  const targetExe = process.execPath;
+  const psShortcut = `
+$WshShell = New-Object -ComObject WScript.Shell
+$Shortcut = $WshShell.CreateShortcut('${shortcutPath.replace(/'/g, "''")}')
+$Shortcut.TargetPath = '${targetExe.replace(/'/g, "''")}'
+$Shortcut.Arguments = 'status'
+$Shortcut.WorkingDirectory = '${installDir.replace(/'/g, "''")}'
+$Shortcut.Description = 'OpenBot AzFlow Windows — Arquiteto Local de Fluxos Azure e Power Automate'
+$Shortcut.Save()
+`;
+  spawnSync(
+    "powershell.exe",
+    ["-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", psShortcut],
+    { stdio: "ignore" }
+  );
+}
+
+function handleCliCommand(argv: string[]): void {
+  const cmd = argv[0] || "status";
+  const hardwareProfile = selectOptimalLocalModelForHardware();
+
+  if (cmd === "status") {
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          version: VERSION,
+          binary: "OpenBot-AzFlow-Windows-Setup-x64.exe (Unified GUI + CLI)",
+          preconfiguredLocalModel: AZ_FLOW_BOT_CONFIG.preconfiguredLocalModel,
+          bootLoadedSkillsCount: getBootSkillState().loadedSkillsCount,
+          banner: AZ_FLOW_BOT_CONFIG.executionModeBanner,
+          singleAgentLock: AZ_FLOW_BOT_CONFIG.singleAgentLock,
+          localModel: AZ_FLOW_BOT_CONFIG.localModel,
+          hardwareAdaptiveSelection: hardwareProfile,
+          sqliteGraph: {
+            flows: catalogData.total_flows,
+            nodes: catalogData.total_nodes,
+            edges: catalogData.total_edges,
+            skills: skillsIndexData.total_skills,
+            blocks: MODULAR_FLOW_BLOCKS.length
+          },
+          lgpd: LGPD_COMPLIANCE_POLICY
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === "flows" || cmd === "graph") {
+    const sub = argv[1] || "list";
+    if (sub === "list") {
+      console.log(
+        JSON.stringify(
+          {
+            total: catalogData.flows.length,
+            flows: catalogData.flows.map((f) => ({
+              slug: f.slug,
+              display_name: f.display_name,
+              category: f.category,
+              complexity_tier: f.complexity_tier,
+              node_count: f.node_count,
+              edge_count: f.edge_count
+            }))
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+    const target = argv[2] || sub;
+    const found = catalogData.flows.find(
+      (f) => f.slug === target || f.flow_id === target
+    );
+    if (!found) {
+      console.error(`Flow not found: ${target}`);
+      process.exit(1);
+    }
+    console.log(JSON.stringify(found, null, 2));
+    return;
+  }
+
+  if (cmd === "skills" || cmd === "skill") {
+    const sub = argv[1] || "list";
+    if (sub === "list") {
+      console.log(
+        JSON.stringify(
+          {
+            bootLoadedSkillsCount: 0,
+            totalIndexed: skillsIndexData.skills.length,
+            skills: skillsIndexData.skills
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+    if (sub === "locate") {
+      const q = (argv[2] || "").toLowerCase();
+      const matched = skillsIndexData.skills.filter(
+        (s) =>
+          s.skill_id.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q)
+      );
+      console.log(JSON.stringify({ count: matched.length, skills: matched }, null, 2));
+      return;
+    }
+    if (sub === "execute") {
+      const skillId = argv[2] || "build-flow";
+      console.log(
+        JSON.stringify(
+          {
+            ok: true,
+            skillId,
+            loadedJustInTime: true,
+            unloadedAfterExecution: true,
+            retriggered: true,
+            continuationPayload: {
+              agentId: AZ_FLOW_BOT_CONFIG.singleAgentLock.agentId,
+              retriggered: true,
+              activeSkillsInMemoryAfterRun: 0,
+              continuationMessage: `Skill '${skillId}' executada sob demanda. Reacionando '${AZ_FLOW_BOT_CONFIG.singleAgentLock.agentName}' para continuar.`
+            }
+          },
+          null,
+          2
+        )
+      );
+      return;
+    }
+  }
+
+  if (cmd === "blocks") {
+    console.log(
+      JSON.stringify(
+        { total: MODULAR_FLOW_BLOCKS.length, blocks: MODULAR_FLOW_BLOCKS },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === "dry-run") {
+    const slugOrId = argv[1] || "flow-21-transactional-email-dispatcher";
+    const db = openFlowGraphDatabase(":memory:");
+    try {
+      seedFlowGraphDatabase(db);
+      const simulation = simulateFlowDryRun(db, slugOrId);
+      console.log(JSON.stringify(simulation, null, 2));
+    } finally {
+      db.close();
+    }
+    return;
+  }
+
+  if (cmd === "oauth-url") {
+    const pkce = generatePkcePair();
+    const url = buildMicrosoftOAuthAuthorizeUrl({
+      redirectUri: "http://127.0.0.1:53841/oauth/callback",
+      pkce
+    });
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          flow: "OAuth 2.0 Authorization Code + PKCE (S256)",
+          redirectUri: "http://127.0.0.1:53841/oauth/callback",
+          authorizeUrl: url
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === "resolve-connections") {
+    const connectors = (argv[1] || "shared_office365,shared_teams").split(",");
+    console.log(
+      JSON.stringify(resolveUserConnectionsForFlow(connectors, []), null, 2)
+    );
+    return;
+  }
+
+  if (cmd === "guardrail" || cmd === "guardrails") {
+    const prompt = argv.slice(1).join(" ") || "Criar fluxo de email e aviso no Teams";
+    console.log(JSON.stringify(evaluateFlowBotGuardrail(prompt), null, 2));
+    return;
+  }
+
+  if (cmd === "lgpd-redact") {
+    const input = argv.slice(1).join(" ");
+    console.log(JSON.stringify(redactLgpdPersonalData(input), null, 2));
+    return;
+  }
+
+  if (cmd === "verify-deploy") {
+    console.log(
+      JSON.stringify(
+        verifyDeployPermission({
+          diagramConfirmed: argv.includes("--confirm-diagram"),
+          azureAuthenticated: argv.includes("--authenticated"),
+          nodeCount: 4
+        }),
+        null,
+        2
+      )
+    );
+    return;
+  }
+}
+
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
+  const hardwareProfile = selectOptimalLocalModelForHardware();
+  const OLLAMA_MODEL =
+    process.env.OPENBOT_LOCAL_LLM_MODEL || hardwareProfile.recommendedModel;
+
+  if (args.length > 0 && CLI_SUBCOMMANDS.has(args[0])) {
+    handleCliCommand(args);
+    return;
+  }
+
   console.log("================================================================================");
-  console.log(`  OPENBOT AZFLOW WINDOWS SETUP (${VERSION}) — INSTALADOR OFICIAL x64`);
-  console.log("  🟢 Modelo Local Pré-Configurado (Ollama 127.0.0.1:11434 • qwen2.5-coder:1.5b)");
+  console.log(`  OPENBOT AZFLOW WINDOWS SETUP (${VERSION}) — INSTALADOR + CLI UNIFICADO x64`);
+  console.log(
+    `  🟢 Modelo Local Adaptativo (Ollama 127.0.0.1:11434 • ${OLLAMA_MODEL} • ${hardwareProfile.detectedRamGb}GB RAM)`
+  );
   console.log("  🗄️  Grafo SQLite Local: 40 Fluxos • 995 Nós • 982 Arestas • 18 Skills Lazy");
-  console.log("  🛡️  Conformidade LGPD (Lei nº 13.709/2018): 100% Local & Zero Telemetria");
+  console.log("  🛡️  Conformidade LGPD (Lei nº 13.709/2018): 100% Local, Cofre DPAPI & Zero Telemetria");
   console.log("================================================================================");
 
   if (args.includes("--version") || args.includes("-v")) {
@@ -51,6 +333,7 @@ async function main(): Promise<void> {
       JSON.stringify(
         {
           installer: "OpenBot-AzFlow-Windows-Setup-x64.exe",
+          unifiedBinary: true,
           version: VERSION,
           targetArch: "win32-x64",
           embeddedFlows: catalogData.total_flows,
@@ -58,6 +341,7 @@ async function main(): Promise<void> {
           embeddedEdges: catalogData.total_edges,
           embeddedSkills: skillsIndexData.total_skills,
           localModel: OLLAMA_MODEL,
+          hardwareProfile,
           lgpdCompliant: true
         },
         null,
@@ -67,18 +351,29 @@ async function main(): Promise<void> {
     return;
   }
 
+  if (process.platform === "win32" && !args.includes("--headless")) {
+    const consented = showWindowsNativeLgpdDialog(
+      OLLAMA_MODEL,
+      hardwareProfile.detectedRamGb
+    );
+    if (!consented) {
+      console.log("Instalação cancelada pelo usuário na tela de consentimento LGPD.");
+      process.exit(0);
+    }
+  }
+
   // Etapa 1: LGPD Consent & Privacy by Design
   renderProgressBar(
     15,
-    "Etapa 1/6: Conformidade LGPD (Lei nº 13.709/2018)",
+    "Etapa 1/6: Conformidade LGPD (Lei nº 13.709/2018) & Cofre DPAPI",
     "Processamento 100% local (SQLite + Ollama Loopback 127.0.0.1:11434), Zero Telemetria e Anonimização PII ativa."
   );
 
-  // Etapa 2: Verificação de Sistema Operacional
+  // Etapa 2: Verificação de Sistema Operacional e Hardware Adaptativo
   renderProgressBar(
     30,
-    "Etapa 2/6: Verificação de Ambiente Windows 64-bit",
-    `Plataforma detectada: ${process.platform} (${process.arch}) — Requisito: Windows 10 22H2 (Build 19045+) ou Windows 11 x64.`
+    "Etapa 2/6: Detecção de Hardware e Ambiente Windows 64-bit",
+    `Plataforma: ${process.platform} (${process.arch}) | RAM: ${hardwareProfile.detectedRamGb} GB -> Modelo selecionado: ${OLLAMA_MODEL}`
   );
 
   // Etapa 3: Provisionamento de Diretórios e Catálogo SQLite Local
@@ -150,10 +445,10 @@ async function main(): Promise<void> {
     }
   }
 
-  // Etapa 5: Inicialização do Servidor Local e Pull do Modelo Ultra-Leve
+  // Etapa 5: Inicialização do Servidor Local e Pull do Modelo Adaptativo
   renderProgressBar(
     88,
-    `Etapa 5/6: Download do Modelo Local Pré-Configurado (${OLLAMA_MODEL})`,
+    `Etapa 5/6: Download do Modelo Local Adaptativo (${OLLAMA_MODEL})`,
     "Iniciando serviço local em http://127.0.0.1:11434 e baixando pesos quantizados..."
   );
 
@@ -170,7 +465,7 @@ async function main(): Promise<void> {
     spawnSync("ollama", ["pull", OLLAMA_MODEL], { stdio: "inherit" });
   }
 
-  // Etapa 6: Criação do Manifesto Local e Atalho
+  // Etapa 6: Criação do Manifesto Local e Atalho na Área de Trabalho
   const setupManifestPath = path.join(installDir, "azflow-setup-manifest.json");
   fs.writeFileSync(
     setupManifestPath,
@@ -179,20 +474,20 @@ async function main(): Promise<void> {
         installedVersion: VERSION,
         installedAt: new Date().toISOString(),
         installDir,
+        unifiedBinary: true,
         preconfiguredLocalModel: true,
         localModel: {
           providerId: "ollama-local",
           endpoint: "http://127.0.0.1:11434/v1",
-          model: OLLAMA_MODEL
+          model: OLLAMA_MODEL,
+          hardwareProfile
         },
-        singleAgentLock: {
+        oauthPkce: {
           enabled: true,
-          agentId: "az-flow-architect",
-          agentName: "Arquiteto de Fluxos Azure",
-          allowCreateAgent: false,
-          allowConnectMcp: false,
-          requireAppLogin: false
+          loopbackRedirectUri: "http://127.0.0.1:53841/oauth/callback",
+          tokenVaultEncryption: "windows-dpapi-aes-256-gcm"
         },
+        singleAgentLock: AZ_FLOW_BOT_CONFIG.singleAgentLock,
         sqliteGraph: {
           flows: catalogData.total_flows,
           nodes: catalogData.total_nodes,
@@ -213,6 +508,8 @@ async function main(): Promise<void> {
     "utf8"
   );
 
+  createWindowsDesktopShortcut(installDir);
+
   renderProgressBar(
     100,
     "Etapa 6/6: Instalação Concluída com Sucesso!",
@@ -222,6 +519,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error("Erro durante a instalação:", err);
+  console.error("Erro durante a execução:", err);
   process.exit(1);
 });

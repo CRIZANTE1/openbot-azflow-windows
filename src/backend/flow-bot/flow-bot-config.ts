@@ -125,3 +125,43 @@ export const AZ_FLOW_BOT_CONFIG: AzFlowBotConfig = Object.freeze({
 export function getAzFlowBotConfig(): AzFlowBotConfig {
   return AZ_FLOW_BOT_CONFIG;
 }
+
+export interface HardwareProfileInput {
+  totalMemBytes?: number;
+  hasDedicatedGpu?: boolean;
+}
+
+export interface SelectedModelRecommendation {
+  recommendedModel: "qwen2.5-coder:1.5b" | "qwen2.5-coder:3b";
+  fallbackModel: "qwen2.5-coder:1.5b";
+  detectedRamGb: number;
+  tierReason: string;
+}
+
+/**
+ * Seleciona automaticamente o melhor modelo local ultra-leve do Ollama conforme
+ * a memória RAM e placa de vídeo da máquina Windows do usuário.
+ */
+export function selectOptimalLocalModelForHardware(
+  input: HardwareProfileInput = {}
+): SelectedModelRecommendation {
+  const totalBytes = input.totalMemBytes ?? os.totalmem();
+  const ramGb = Math.round(totalBytes / (1024 * 1024 * 1024));
+  const hasGpu = input.hasDedicatedGpu === true;
+
+  if (ramGb >= 14 || hasGpu) {
+    return {
+      recommendedModel: "qwen2.5-coder:3b",
+      fallbackModel: "qwen2.5-coder:1.5b",
+      detectedRamGb: ramGb,
+      tierReason: `Hardware com ${ramGb} GB RAM${hasGpu ? " + GPU dedicada" : ""} detectado: modelo local 'qwen2.5-coder:3b' selecionado para máxima precisão em expressões Power Automate.`
+    };
+  }
+
+  return {
+    recommendedModel: "qwen2.5-coder:1.5b",
+    fallbackModel: "qwen2.5-coder:1.5b",
+    detectedRamGb: ramGb,
+    tierReason: `Hardware com ${ramGb} GB RAM detectado: modelo ultra-leve 'qwen2.5-coder:1.5b' (~980 MB) selecionado para execução rápida sem travar o sistema.`
+  };
+}

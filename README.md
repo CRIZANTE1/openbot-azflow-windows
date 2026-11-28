@@ -1,8 +1,8 @@
 <div align="center">
 
-# ⚡ OpenBot AzFlow Windows (`v1.1.0-azflow`)
+# ⚡ OpenBot AzFlow Windows (`v2.0.0-azflow`)
 
-**Agente Único Open-Source para Criação, Validação em Grafo SQLite e Publicação de Fluxos no Azure & Power Platform (Windows 10 22H2+ / Windows 11 x64)**
+**Agente Único Open-Source para Criação, Simulação Local Dry-Run, Validação em Grafo SQLite e Publicação de Fluxos no Azure & Power Platform (Windows 10 22H2+ / Windows 11 x64)**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-10_22H2%2B_%7C_11_x64-0078D6?logo=windows)](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow)
@@ -45,6 +45,18 @@ Diferente de assistentes genéricos, o **OpenBot AzFlow** opera sob **6 pilares 
    - **Privacy by Design:** Processamento 100% local por padrão e Zero Telemetria.
    - **Mascaramento Automático de PII (`redactLgpdPersonalData`):** Anonimiza automaticamente CPF, CNPJ, e-mails, telefones e tokens (`Bearer` / `sk-...`) antes de qualquer chamada de API externa (`> 8 nós`) ou log.
    - **Direito à Eliminação (Art. 18 da LGPD):** Limpeza instantânea do histórico local de deploys e fluxos customizados (`purgeUserLocalDataLgpd`).
+
+---
+
+## 🚀 Novidades da Arquitetura `v2.0.0-azflow`
+
+1. **🔐 OAuth 2.0 PKCE + Loopback Nativo & Cofre DPAPI/AES-256-GCM (`azure-oauth-pkce.ts`):** Autenticação em 1 clique no navegador padrão (`http://127.0.0.1`) sem exigir instalação do Azure CLI (`az`), com criptografia de tokens em repouso via **Windows DPAPI (`ProtectedData`)** / **AES-256-GCM** (Art. 46 da LGPD).
+2. **🔌 Auto-Discovery & Auto-Bind de Conexões (`power-automate-connection-resolver.ts`):** Vincula automaticamente os `connectionReferences` reais da conta do usuário (`shared_office365`, `shared_teams`, `shared_planner`, `shared_agentnode`) e gera URLs de ativação em 1 clique caso algum conector ainda não esteja conectado.
+3. **🎛️ Parâmetros Dinâmicos nos Blocos (`input_schema_json` & `applyBlockParameterOverrides`):** Personalize destinatários de e-mail, assunto, título do Adaptive Card do Teams, horário de recorrência e prompt do Agente Copilot Studio sem editar JSON WDL bruto.
+4. **🌳 Compilador Recursivo Bottom-Up de Escopos (`buildNestedActionsTree`):** Reconstrução completa de ações aninhadas (`Scope`, `Foreach`, `Until`, `If` com `parent_scope_id !== null`) diretamente a partir do SQLite.
+5. **🧪 Simulador Local Pré-Deploy (`simulateFlowDryRun`):** Teste qualquer fluxo 100% localmente antes de publicar na nuvem, visualizando a prévia exata do **E-mail HTML**, do **Adaptive Card do Teams** e do **parecer do Agente IA**.
+6. **🧠 Seleção Adaptativa de Modelo por Hardware (`selectOptimalLocalModelForHardware`):** Seleciona automaticamente `qwen2.5-coder:1.5b` em máquinas com `< 14 GB RAM` e `qwen2.5-coder:3b` em máquinas com `≥ 14 GB RAM` ou GPU dedicada.
+7. **📦 Binário Windows Unificado (`OpenBot-AzFlow-Windows-Setup-x64.exe`):** Instalador GUI nativo (`System.Windows.Forms` com termo LGPD e criação de atalho `.lnk` na Área de Trabalho) + motor CLI/Dry-Run em um único executável (redução de 50% no tamanho do download).
 
 ---
 
@@ -153,19 +165,20 @@ Todas as **18 skills e referências técnicas** abaixo estão indexadas em `az_f
 ### 1. Executando o Instalador ou CLI no Windows (PowerShell)
 
 ```powershell
-# Opção A: Executar o instalador oficial baixado da Release
+# Executar o instalador gráfico interativo (ou modo CLI unificado no mesmo binário)
 .\OpenBot-AzFlow-Windows-Setup-x64.exe
 
-# Opção B: Consultar status, fluxos em grafo, skills e guardrails via CLI Windows
-.\azflow-cli-win-x64.exe status
-.\azflow-cli-win-x64.exe flows list
-.\azflow-cli-win-x64.exe skill locate build-flow
-.\azflow-cli-win-x64.exe skill execute build-flow
-.\azflow-cli-win-x64.exe blocks
-.\azflow-cli-win-x64.exe lgpd-redact "Cliente CPF 123.456.789-00 email notificacoes@empresa.com.br"
+# Consultar status, fluxos em grafo, simulação Dry-Run, skills e guardrails
+.\OpenBot-AzFlow-Windows-Setup-x64.exe status
+.\OpenBot-AzFlow-Windows-Setup-x64.exe flows list
+.\OpenBot-AzFlow-Windows-Setup-x64.exe dry-run flow-21-transactional-email-dispatcher
+.\OpenBot-AzFlow-Windows-Setup-x64.exe skill locate build-flow
+.\OpenBot-AzFlow-Windows-Setup-x64.exe skill execute build-flow
+.\OpenBot-AzFlow-Windows-Setup-x64.exe blocks
+.\OpenBot-AzFlow-Windows-Setup-x64.exe lgpd-redact "Cliente CPF 123.456.789-00 email notificacoes@empresa.com.br"
 ```
 
-### 2. Executando via Node.js / Bun e Rodando a Suíte de Testes (Vitest)
+### 2. Executando via Node.js / Bun e Rodando a Suíte Automatizada de Testes (13 Baterias E2E)
 
 ```bash
 # Consultar status do motor e Grafo SQLite
@@ -174,8 +187,8 @@ node ./resources/cli/azflow-cli.mjs status
 # Executar uma skill sob demanda com re-acionamento automático
 node ./resources/cli/azflow-cli.mjs skill execute build-flow
 
-# Executar os testes automatizados (Grafo SQLite, Guardrails, Lazy Skills, White-Label & LGPD)
-bunx vitest run src/backend/flow-bot/flow-bot-graph-and-guardrails.test.ts
+# Executar as 13 baterias de testes automatizados (282 asserções: PKCE/DPAPI, Auto-Bind, Overrides, Escopos, Dry-Run, MCP, LGPD & White-Label)
+bun test ./tests/azflow-e2e.test.ts
 ```
 
 ---

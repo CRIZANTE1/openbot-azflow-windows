@@ -201,7 +201,27 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           "emailMessage/Importance": "Normal"
         }
       }
-    })
+    }),
+    input_schema_json: JSON.stringify([
+      {
+        key: "recipientEmail",
+        label: "E-mail do Destinatário",
+        type: "email",
+        defaultValue: "notificacoes@empresa.com.br"
+      },
+      {
+        key: "emailSubject",
+        label: "Assunto do E-mail",
+        type: "text",
+        defaultValue: "[Automação Azure] Notificação Automática"
+      },
+      {
+        key: "emailBodyHtml",
+        label: "Corpo HTML da Mensagem",
+        type: "html",
+        defaultValue: "<p>Processamento automático concluído com sucesso.</p>"
+      }
+    ])
   },
   {
     block_id: "action-teams-post-card",
@@ -368,8 +388,8 @@ export function seedFlowGraphDatabase(
 
   const upsertBlockStmt = db.prepare(`
     INSERT OR REPLACE INTO az_flow_blocks (
-      block_id, block_kind, category, title, connector_id, operation_id, summary, wdl_template_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      block_id, block_kind, category, title, connector_id, operation_id, summary, wdl_template_json, input_schema_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   const upsertFlowStmt = db.prepare(`
@@ -421,6 +441,20 @@ export function seedFlowGraphDatabase(
     }
 
     for (const block of MODULAR_FLOW_BLOCKS) {
+      const defaultSchema = JSON.stringify([
+        {
+          key: "recipientEmail",
+          label: "E-mail do Destinatário",
+          type: "email",
+          defaultValue: "notificacoes@empresa.com.br"
+        },
+        {
+          key: "subjectOrTitle",
+          label: "Título / Assunto da Automação",
+          type: "text",
+          defaultValue: block.title
+        }
+      ]);
       upsertBlockStmt.run(
         block.block_id,
         block.block_kind,
@@ -429,7 +463,8 @@ export function seedFlowGraphDatabase(
         block.connector_id,
         block.operation_id,
         block.summary,
-        block.wdl_template_json
+        block.wdl_template_json,
+        block.input_schema_json ?? defaultSchema
       );
     }
 

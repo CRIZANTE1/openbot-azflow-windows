@@ -1,7 +1,7 @@
 {
   "name": "openbot-azflow-windows",
-  "version": "1.1.0-azflow",
-  "description": "OpenBot AzFlow Windows (x64) — Open-Source Single-Agent Azure & Power Automate Flow Architect with Pre-Configured Local Ollama Runtime, 40 SQLite Graph Flows, 18 On-Demand Skills with Re-Trigger, and LGPD Privacy-by-Design.",
+  "version": "2.0.0-azflow",
+  "description": "OpenBot AzFlow Windows (x64) — Open-Source Single-Agent Azure & Power Automate Flow Architect with Hardware-Adaptive Local Ollama Runtime, OAuth2 PKCE + DPAPI Vault, Connection Auto-Discovery, Pre-Deploy Dry-Run Simulator, 40 SQLite Graph Flows, and 18 On-Demand Skills.",
   "private": false,
   "type": "module",
   "license": "Apache-2.0",
@@ -24,7 +24,7 @@
     "skills:list": "node ./resources/cli/azflow-cli.mjs skills list",
     "guardrails": "node ./resources/cli/azflow-cli.mjs guardrails",
     "mcp:serve": "node ./resources/cli/azflow-cli.mjs mcp",
-    "build:exe": "mkdir -p dist/release && bun build ./scripts/windows-installer-main.ts --compile --target=bun-windows-x64 --outfile ./dist/release/OpenBot-AzFlow-Windows-Setup-x64.exe && bun build ./scripts/azflow-win-standalone.ts --compile --target=bun-windows-x64 --outfile ./dist/release/azflow-cli-win-x64.exe",
+    "build:exe": "mkdir -p dist/release && bun build ./scripts/windows-installer-main.ts --compile --target=bun-windows-x64 --outfile ./dist/release/OpenBot-AzFlow-Windows-Setup-x64.exe",
     "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build_openbot_windows.ps1",
     "prepare:mac": "bash ./build_openbot_win_from_mac.sh"
   },

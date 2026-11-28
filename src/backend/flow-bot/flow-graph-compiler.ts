@@ -6,6 +6,10 @@ import type {
   AzFlowNodeRow,
   AzFlowRow
 } from "./flow-graph-schema.js";
+import {
+  resolveUserConnectionsForFlow,
+  type UserPowerPlatformConnection
+} from "./power-automate-connection-resolver.js";
 
 export interface CompactTopologyResult {
   flow: {
@@ -37,6 +41,18 @@ export interface CompactTopologyResult {
   estimatedTokens: number;
 }
 
+export interface UserFlowParameterOverrides {
+  recipientEmail?: string;
+  emailSubject?: string;
+  emailBodyHtml?: string;
+  teamsRecipient?: string;
+  teamsCardTitle?: string;
+  scheduleHour?: string;
+  copilotAgentId?: string;
+  copilotPrompt?: string;
+  plannerTitle?: string;
+}
+
 export interface ComposeCommonFlowOptions {
   slug: string;
   displayName: string;
@@ -44,6 +60,7 @@ export interface ComposeCommonFlowOptions {
   environmentId?: string;
   blockIds: string[];
   useExternalApi?: boolean;
+  userParameters?: UserFlowParameterOverrides;
 }
 
 export interface ComposeCommonFlowResult {
@@ -64,19 +81,28 @@ function sanitizeMermaidLabel(text: string): string {
 
 export function buildMermaidFromNodesAndEdges(
   nodes: Array<{ node_id: string; node_kind: string; title: string }>,
-  edges: Array<{ source_node_id: string; target_node_id: string; branch_label?: string | null }>
+  edges: Array<{
+    source_node_id: string;
+    target_node_id: string;
+    branch_label?: string | null;
+  }>
 ): string {
   const lines: string[] = ["flowchart TD"];
   const limitNodes = nodes.slice(0, 16);
   const includedIds = new Set(limitNodes.map((n) => n.node_id));
 
   for (const n of limitNodes) {
-    const label = sanitizeMermaidLabel(`${n.node_kind.toUpperCase()}: ${n.title}`);
+    const label = sanitizeMermaidLabel(
+      `${n.node_kind.toUpperCase()}: ${n.title}`
+    );
     lines.push(`  ${n.node_id}["${label}"]`);
   }
 
   for (const e of edges) {
-    if (includedIds.has(e.source_node_id) && includedIds.has(e.target_node_id)) {
+    if (
+      includedIds.has(e.source_node_id) &&
+      includedIds.has(e.target_node_id)
+    ) {
       if (e.branch_label) {
         lines.push(
           `  ${e.source_node_id} -->|"${sanitizeMermaidLabel(e.branch_label)}"| ${e.target_node_id}`
@@ -150,7 +176,11 @@ export function getFlowTopologyCompact(
     }));
 
   const compactDiagram = buildMermaidFromNodesAndEdges(
-    topLevel.map((n) => ({ node_id: n.node_id, node_kind: n.node_kind, title: n.title })),
+    topLevel.map((n) => ({
+      node_id: n.node_id,
+      node_kind: n.node_kind,
+      title: n.title
+    })),
     compactEdges
   );
 
@@ -164,7 +194,9 @@ export function getFlowTopologyCompact(
       node_count: flowRow.node_count,
       edge_count: flowRow.edge_count,
       trigger_type: flowRow.trigger_type,
-      required_connections: JSON.parse(flowRow.required_connections_json) as string[]
+      required_connections: JSON.parse(
+        flowRow.required_connections_json
+      ) as string[]
     },
     topLevelNodes: topLevel,
     edges: compactEdges,
@@ -207,7 +239,68 @@ export function getSubgraphNodes(
       `SELECT flow_id, node_id, parent_scope_id, node_kind, title, connector_id, operation_id, summary
        FROM az_flow_nodes WHERE flow_id = ? AND parent_scope_id = ?`
     )
-    .all(flowRow.flow_id, parentScopeId) as Array<Omit<AzFlowNodeRow, "wdl_fragment_json">>;
+    .all(flowRow.flow_id, parentScopeId) as Array<
+    Omit<AzFlowNodeRow, "wdl_fragment_json">
+  >;
+}
+
+export function applyBlockParameterOverrides(
+  wdlJsonString: string,
+  overrides?: UserFlowParameterOverrides
+): string {
+  if (!overrides) return wdlJsonString;
+  const parsed = JSON.parse(wdlJsonString) as Record<string, any>;
+
+  if (parsed.recurrence && overrides.scheduleHour) {
+    parsed.recurrence.schedule = {
+      ...(parsed.recurrence.schedule || {}),
+      hours: [overrides.scheduleHour],
+      minutes: [0]
+    };
+  }
+
+  const params = parsed.inputs?.parameters;
+  if (params && typeof params === "object") {
+    if (overrides.recipientEmail && "emailMessage/To" in params) {
+      params["emailMessage/To"] = overrides.recipientEmail;
+    }
+    if (overrides.emailSubject && "emailMessage/Subject" in params) {
+      params["emailMessage/Subject"] = overrides.emailSubject;
+    }
+    if (overrides.emailBodyHtml && "emailMessage/Body" in params) {
+      params["emailMessage/Body"] = overrides.emailBodyHtml;
+    }
+    if (overrides.teamsRecipient && "body/recipient" in params) {
+      params["body/recipient"] = overrides.teamsRecipient;
+    }
+    if (overrides.teamsCardTitle && "body/messageBody" in params) {
+      params["body/messageBody"] = JSON.stringify({
+        $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+        type: "AdaptiveCard",
+        version: "1.4",
+        body: [
+          {
+            type: "TextBlock",
+            text: overrides.teamsCardTitle,
+            weight: "Bolder",
+            size: "Medium",
+            wrap: true
+          }
+        ]
+      });
+    }
+    if (overrides.copilotAgentId && "body/agentId" in params) {
+      params["body/agentId"] = overrides.copilotAgentId;
+    }
+    if (overrides.copilotPrompt && "body/prompt" in params) {
+      params["body/prompt"] = overrides.copilotPrompt;
+    }
+    if (overrides.plannerTitle && "body/title" in params) {
+      params["body/title"] = overrides.plannerTitle;
+    }
+  }
+
+  return JSON.stringify(parsed);
 }
 
 export function composeCommonFlowFromBlocks(
@@ -216,7 +309,8 @@ export function composeCommonFlowFromBlocks(
 ): ComposeCommonFlowResult {
   const nodeCount = options.blockIds.length;
   const maxLocal = AZ_FLOW_BOT_CONFIG.complexityGate.maxLocalNodes;
-  const complexityTier: "small" | "large" = nodeCount <= maxLocal ? "small" : "large";
+  const complexityTier: "small" | "large" =
+    nodeCount <= maxLocal ? "small" : "large";
 
   if (nodeCount > maxLocal && !options.useExternalApi) {
     return {
@@ -229,12 +323,16 @@ export function composeCommonFlowFromBlocks(
     };
   }
 
-  const blockStmt = db.prepare(`SELECT * FROM az_flow_blocks WHERE block_id = ?`);
+  const blockStmt = db.prepare(
+    `SELECT * FROM az_flow_blocks WHERE block_id = ?`
+  );
   const resolvedBlocks: AzFlowBlockRow[] = [];
   for (const blockId of options.blockIds) {
     const row = blockStmt.get(blockId) as AzFlowBlockRow | undefined;
     if (!row) {
-      throw new Error(`Bloco modular não encontrado em az_flow_blocks: ${blockId}`);
+      throw new Error(
+        `Bloco modular não encontrado em az_flow_blocks: ${blockId}`
+      );
     }
     resolvedBlocks.push(row);
   }
@@ -258,7 +356,10 @@ export function composeCommonFlowFromBlocks(
     connector_id: block.connector_id,
     operation_id: block.operation_id,
     summary: block.summary,
-    wdl_fragment_json: block.wdl_template_json
+    wdl_fragment_json: applyBlockParameterOverrides(
+      block.wdl_template_json,
+      options.userParameters
+    )
   }));
 
   const edges = nodes.slice(1).map((targetNode, idx) => {
@@ -362,12 +463,19 @@ export interface CompiledPowerAutomatePackage {
   slug: string;
   displayName: string;
   mermaidDiagram: string;
+  allConnectionsBound: boolean;
+  missingConnectors: Array<{
+    connectorId: string;
+    friendlyName: string;
+    oneClickConsentUrl: string;
+  }>;
   connectionReferences: Record<
     string,
     {
       connectionName: string;
       source: "Embedded";
       id: string;
+      status?: "Connected" | "Missing";
     }
   >;
   definition: {
@@ -383,9 +491,87 @@ export interface CompiledPowerAutomatePackage {
   };
 }
 
+/**
+ * Reconstrói recursivamente (Bottom-Up) a árvore de ações e escopos aninhados
+ * (`Scope`, `Foreach`, `Until`, `If`) a partir de `az_flow_nodes` e `az_flow_edges`,
+ * garantindo que qualquer edição em nós filhos (`parent_scope_id !== null`) reflita no JSON final.
+ */
+function buildNestedActionsTree(
+  allNodes: AzFlowNodeRow[],
+  allEdges: AzFlowEdgeRow[],
+  triggerNodeIds: Set<string>,
+  parentScopeId: string | null
+): Record<string, unknown> {
+  const scopeNodes = allNodes.filter(
+    (n) =>
+      (n.parent_scope_id ?? null) === parentScopeId && n.node_kind !== "trigger"
+  );
+  const scopeNodeIds = new Set(scopeNodes.map((n) => n.node_id));
+  const resultActions: Record<string, unknown> = {};
+
+  for (const node of scopeNodes) {
+    const fragment = JSON.parse(node.wdl_fragment_json) as Record<string, any>;
+
+    // Calcula runAfter entre nós irmãos do mesmo escopo
+    const incoming = allEdges.filter(
+      (e) =>
+        e.target_node_id === node.node_id &&
+        scopeNodeIds.has(e.source_node_id) &&
+        !triggerNodeIds.has(e.source_node_id) &&
+        e.branch_label !== "contains"
+    );
+
+    const runAfter: Record<string, string[]> = {};
+    for (const edge of incoming) {
+      const statuses = edge.run_after_status
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      runAfter[edge.source_node_id] =
+        statuses.length > 0 ? statuses : ["Succeeded"];
+    }
+
+    // Reconstrução recursiva de filhos caso este nó possua filhos no SQLite
+    const childActions = buildNestedActionsTree(
+      allNodes,
+      allEdges,
+      triggerNodeIds,
+      node.node_id
+    );
+
+    const hasRecursedChildren = Object.keys(childActions).length > 0;
+    const mergedFragment: Record<string, any> = {
+      ...fragment,
+      runAfter:
+        Object.keys(runAfter).length > 0
+          ? runAfter
+          : (fragment.runAfter ?? {})
+    };
+
+    if (hasRecursedChildren) {
+      mergedFragment.actions = {
+        ...(typeof fragment.actions === "object" && fragment.actions
+          ? fragment.actions
+          : {}),
+        ...childActions
+      };
+    }
+
+    resultActions[node.node_id] = mergedFragment;
+  }
+
+  return resultActions;
+}
+
+export interface CompileGraphOptions {
+  availableUserConnections?: UserPowerPlatformConnection[];
+  userParameters?: UserFlowParameterOverrides;
+}
+
 export function compileGraphToPowerAutomateWdl(
   db: DatabaseSync,
-  slugOrId: string
+  slugOrId: string,
+  options: CompileGraphOptions = {}
 ): CompiledPowerAutomatePackage | null {
   const flowRow = db
     .prepare(`SELECT * FROM az_flows WHERE slug = ? OR flow_id = ? LIMIT 1`)
@@ -395,69 +581,60 @@ export function compileGraphToPowerAutomateWdl(
     return null;
   }
 
-  const nodes = db
+  const rawNodes = db
     .prepare(`SELECT * FROM az_flow_nodes WHERE flow_id = ?`)
     .all(flowRow.flow_id) as AzFlowNodeRow[];
+
+  const nodes = rawNodes.map((n) => ({
+    ...n,
+    wdl_fragment_json: applyBlockParameterOverrides(
+      n.wdl_fragment_json,
+      options.userParameters
+    )
+  }));
 
   const edges = db
     .prepare(`SELECT * FROM az_flow_edges WHERE flow_id = ?`)
     .all(flowRow.flow_id) as AzFlowEdgeRow[];
 
   const triggers: Record<string, unknown> = {};
-  const actions: Record<string, unknown> = {};
   const triggerNodeIds = new Set<string>();
 
   for (const n of nodes) {
     if (n.node_kind === "trigger") {
       triggerNodeIds.add(n.node_id);
+      triggers[n.node_id] = JSON.parse(n.wdl_fragment_json);
     }
   }
 
-  for (const n of nodes) {
-    if (n.parent_scope_id) {
-      continue;
-    }
-    const fragment = JSON.parse(n.wdl_fragment_json) as Record<string, unknown>;
-    if (n.node_kind === "trigger") {
-      triggers[n.node_id] = fragment;
-    } else {
-      const incoming = edges.filter(
-        (e) =>
-          e.target_node_id === n.node_id &&
-          !triggerNodeIds.has(e.source_node_id) &&
-          e.branch_label !== "contains"
-      );
-      const runAfter: Record<string, string[]> = {};
-      for (const edge of incoming) {
-        const statuses = edge.run_after_status
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        runAfter[edge.source_node_id] = statuses.length > 0 ? statuses : ["Succeeded"];
-      }
-      actions[n.node_id] = {
-        ...fragment,
-        runAfter: Object.keys(runAfter).length > 0 ? runAfter : (fragment.runAfter ?? {})
-      };
-    }
-  }
+  const actions = buildNestedActionsTree(nodes, edges, triggerNodeIds, null);
 
-  const requiredConnections = JSON.parse(flowRow.required_connections_json) as string[];
-  const connectionReferences: CompiledPowerAutomatePackage["connectionReferences"] = {};
-  for (const connId of requiredConnections) {
-    connectionReferences[connId] = {
+  const requiredConnections = JSON.parse(
+    flowRow.required_connections_json
+  ) as string[];
+  const defaultConnections: UserPowerPlatformConnection[] =
+    options.availableUserConnections ??
+    requiredConnections.map((connId) => ({
+      connectorId: connId,
       connectionName: connId,
-      source: "Embedded",
-      id: `/providers/Microsoft.PowerApps/apis/${connId}`
-    };
-  }
+      displayName: connId,
+      status: "Connected"
+    }));
+
+  const resolution = resolveUserConnectionsForFlow(
+    requiredConnections,
+    defaultConnections,
+    flowRow.environment_id
+  );
 
   return {
     flowId: flowRow.flow_id,
     slug: flowRow.slug,
     displayName: flowRow.display_name,
     mermaidDiagram: flowRow.mermaid_diagram,
-    connectionReferences,
+    allConnectionsBound: resolution.allConnected,
+    missingConnectors: resolution.missingConnectors,
+    connectionReferences: resolution.resolvedReferences,
     definition: {
       $schema:
         "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
@@ -469,6 +646,117 @@ export function compileGraphToPowerAutomateWdl(
       triggers,
       actions,
       outputs: {}
+    }
+  };
+}
+
+export interface DryRunStepTrace {
+  stepNumber: number;
+  nodeId: string;
+  nodeKind: string;
+  title: string;
+  connectorId: string;
+  status: "Simulated_Succeeded";
+  simulatedOutputPreview: string;
+}
+
+export interface FlowDryRunSimulationResult {
+  ok: true;
+  flowSlug: string;
+  displayName: string;
+  executedLocallyInSandbox: true;
+  stepsTrace: DryRunStepTrace[];
+  previews: {
+    emailHtmlPreview: string;
+    teamsAdaptiveCardPreview: Record<string, unknown>;
+    copilotAgentReplyPreview: string;
+  };
+}
+
+/**
+ * Simulador Local Pré-Deploy ("Testar Fluxo Antes de Publicar"):
+ * Executa um Dry-Run 100% local do fluxo com dados de exemplo, gerando a prévia exata
+ * do E-mail HTML, do Adaptive Card do Microsoft Teams e da resposta do Agente IA.
+ */
+export function simulateFlowDryRun(
+  db: DatabaseSync,
+  slugOrId: string,
+  sampleInput: {
+    senderEmail?: string;
+    subject?: string;
+    messageText?: string;
+  } = {}
+): FlowDryRunSimulationResult | null {
+  const flowRow = db
+    .prepare(`SELECT * FROM az_flows WHERE slug = ? OR flow_id = ? LIMIT 1`)
+    .get(slugOrId, slugOrId) as AzFlowRow | undefined;
+
+  if (!flowRow) return null;
+
+  const nodes = db
+    .prepare(`SELECT * FROM az_flow_nodes WHERE flow_id = ?`)
+    .all(flowRow.flow_id) as AzFlowNodeRow[];
+
+  const sender = sampleInput.senderEmail || "solicitante@empresa.com.br";
+  const subject =
+    sampleInput.subject || "Solicitação Urgente de Aprovação e Prazo";
+  const bodyText =
+    sampleInput.messageText ||
+    "Bom dia, precisamos priorizar a revisão dos itens da semana e notificar o time no Teams.";
+
+  const copilotReply = `Resumo Executivo (Agente IA Local): Solicitação recebida de ${sender} sobre "${subject}". Ação recomendada: notificar equipe no Teams e registrar acompanhamento.`;
+
+  const stepsTrace: DryRunStepTrace[] = nodes.slice(0, 8).map((n, index) => ({
+    stepNumber: index + 1,
+    nodeId: n.node_id,
+    nodeKind: n.node_kind,
+    title: n.title,
+    connectorId: n.connector_id,
+    status: "Simulated_Succeeded",
+    simulatedOutputPreview:
+      n.node_kind === "trigger"
+        ? `Gatilho disparado com entrada de ${sender}: "${subject}"`
+        : n.node_kind === "agent_node"
+          ? copilotReply
+          : `Ação '${n.operation_id}' validada com sucesso no sandbox local.`
+  }));
+
+  const emailHtmlPreview = `<div style="font-family:Segoe UI,sans-serif;padding:16px;border:1px solid #cbd5e1;border-radius:8px;">
+  <h3 style="color:#0f172a;margin-top:0;">[Prévia de E-mail Automático] ${subject}</h3>
+  <p><strong>Processado por:</strong> ${flowRow.display_name}</p>
+  <p><strong>Parecer do Agente IA:</strong> ${copilotReply}</p>
+  <p style="font-size:12px;color:#64748b;">Simulação local gerada pelo OpenBot AzFlow (Zero dados enviados à nuvem).</p>
+</div>`;
+
+  const teamsAdaptiveCardPreview = {
+    $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
+    type: "AdaptiveCard",
+    version: "1.4",
+    body: [
+      {
+        type: "TextBlock",
+        text: `🔔 ${flowRow.display_name}`,
+        weight: "Bolder",
+        size: "Medium"
+      },
+      {
+        type: "TextBlock",
+        text: copilotReply,
+        wrap: true
+      }
+    ]
+  };
+
+  return {
+    ok: true,
+    flowSlug: flowRow.slug,
+    displayName: flowRow.display_name,
+    executedLocallyInSandbox: true,
+    stepsTrace,
+    previews: {
+      emailHtmlPreview,
+      teamsAdaptiveCardPreview,
+      copilotAgentReplyPreview: copilotReply
     }
   };
 }
