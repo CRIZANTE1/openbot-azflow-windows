@@ -1,0 +1,34 @@
+{
+  "name": "openbot-azflow-windows",
+  "version": "1.0.0",
+  "description": "OpenBot Windows 10 22H2+ / Windows 11 (x64) Single-Agent Azure & Power Automate Flow Architect with Local Ollama Runtime, 40 SQLite Graph Flows, and 18 On-Demand Skills.",
+  "private": false,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "azflow-cli": "./resources/cli/azflow-cli.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "status": "node ./resources/cli/azflow-cli.mjs status",
+    "flows:list": "node ./resources/cli/azflow-cli.mjs flows list",
+    "skills:list": "node ./resources/cli/azflow-cli.mjs skills list",
+    "guardrails": "node ./resources/cli/azflow-cli.mjs guardrails",
+    "mcp:serve": "node ./resources/cli/azflow-cli.mjs mcp",
+    "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File ./build_openbot_windows.ps1",
+    "prepare:mac": "bash ./build_openbot_win_from_mac.sh"
+  },
+  "keywords": [
+    "openbot",
+    "windows",
+    "ollama",
+    "power-automate",
+    "logic-apps",
+    "azure",
+    "sqlite-graph",
+    "single-agent",
+    "mcp"
+  ]
+}

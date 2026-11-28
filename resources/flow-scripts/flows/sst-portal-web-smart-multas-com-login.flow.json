@@ -1,0 +1,88 @@
+{
+  "flow_id": "3da02bef-2b7e-35a9-7c45-3ce95fab04c2",
+  "environment_id": "4a9ba077-4920-ea16-ae45-293f56eb85e3",
+  "slug": "sst-portal-web-smart-multas-com-login",
+  "display_name": "SST - Portal Web SMART Multas (Com Login)",
+  "state": "Started",
+  "category": "dataverse",
+  "complexity_tier": "small",
+  "node_count": 2,
+  "edge_count": 1,
+  "required_connections": [],
+  "last_modified_time": "2026-11-18T11:06:03Z",
+  "harvest_source": "local_backup",
+  "script_path": "resources/flow-scripts/flows/sst-portal-web-smart-multas-com-login.flow.json",
+  "mermaid_diagram": "flowchart TD\n  N_manual([\"manual (trigger)\"])\n  N_Retornar_HTML_Portal[\"Retornar HTML Portal (action)\"]\n  N_manual --> N_Retornar_HTML_Portal",
+  "nodes": [
+    {
+      "node_id": "manual",
+      "parent_scope_id": null,
+      "node_kind": "trigger",
+      "title": "manual",
+      "connector_id": "builtin_request",
+      "operation_id": "Http",
+      "summary": "[TRIGGER] manual (builtin_request::Http)",
+      "wdl_fragment_json": "{\"type\":\"Request\",\"kind\":\"Http\",\"inputs\":{\"method\":\"GET\",\"schema\":{}}}"
+    },
+    {
+      "node_id": "Retornar_HTML_Portal",
+      "parent_scope_id": null,
+      "node_kind": "action",
+      "title": "Retornar HTML Portal",
+      "connector_id": "builtin_response",
+      "operation_id": "Http",
+      "summary": "[ACTION] Retornar HTML Portal (builtin_response::Http)",
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Response\",\"kind\":\"Http\",\"inputs\":{\"body\":\"<!DOCTYPE html><html lang=\\\"pt-BR\\\"><head><meta charset=\\\"utf-8\\\"><meta http-equiv=\\\"refresh\\\" content=\\\"0;url=https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\\\"><title>Redirecionando para SMART Multas...</title><script>window.location.replace(\\\"https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\\\");</script></head><body style=\\\"font-family:system-ui,sans-serif;background:#FAFCF8;color:#004415;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;\\\"><div style=\\\"text-align:center\\\"><h2 style=\\\"margin-bottom:8px\\\">Autenticando no Microsoft Dataverse...</h2><p style=\\\"color:#55665A;font-size:14px\\\">Se não for redirecionado automaticamente, <a href=\\\"https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\\\" style=\\\"color:#268200;font-weight:700\\\">clique aqui para abrir o Painel SMART Multas</a>.</p></div></body></html>\",\"headers\":{\"Cache-Control\":\"no-cache, no-store, must-revalidate\",\"Content-Type\":\"text/html; charset=utf-8\"},\"statusCode\":200}}"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "edge_1_manual_to_Retornar_HTML_Portal",
+      "source_node_id": "manual",
+      "target_node_id": "Retornar_HTML_Portal",
+      "run_after_status": "Succeeded",
+      "branch_label": null
+    }
+  ],
+  "connection_references": {},
+  "wdl_definition": {
+    "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "$authentication": {
+        "defaultValue": {},
+        "type": "SecureObject"
+      },
+      "$connections": {
+        "defaultValue": {},
+        "type": "Object"
+      }
+    },
+    "triggers": {
+      "manual": {
+        "type": "Request",
+        "kind": "Http",
+        "inputs": {
+          "method": "GET",
+          "schema": {}
+        }
+      }
+    },
+    "actions": {
+      "Retornar_HTML_Portal": {
+        "runAfter": {},
+        "type": "Response",
+        "kind": "Http",
+        "inputs": {
+          "body": "<!DOCTYPE html><html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"0;url=https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\"><title>Redirecionando para SMART Multas...</title><script>window.location.replace(\"https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\");</script></head><body style=\"font-family:system-ui,sans-serif;background:#FAFCF8;color:#004415;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;\"><div style=\"text-align:center\"><h2 style=\"margin-bottom:8px\">Autenticando no Microsoft Dataverse...</h2><p style=\"color:#55665A;font-size:14px\">Se não for redirecionado automaticamente, <a href=\"https://orgd15f46d4.crm2.dynamics.com/WebResources/sst_smart_multas_app.html\" style=\"color:#268200;font-weight:700\">clique aqui para abrir o Painel SMART Multas</a>.</p></div></body></html>",
+          "headers": {
+            "Cache-Control": "no-cache, no-store, must-revalidate",
+            "Content-Type": "text/html; charset=utf-8"
+          },
+          "statusCode": 200
+        }
+      }
+    },
+    "outputs": {}
+  }
+}
