@@ -13,7 +13,11 @@ import {
   getSubgraphNodes,
   listFlowGraphTableNames,
   locateFlowSkill,
+  LGPD_COMPLIANCE_POLICY,
   openFlowGraphDatabase,
+  purgeUserLocalDataLgpd,
+  redactLgpdPersonalData,
+  getOllamaVisualSetupSteps,
   seedFlowGraphDatabase,
   verifyDeployPermission
 } from "./index.js";
@@ -288,6 +292,44 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
         forbiddenRegex.test(content),
         `Arquivo contém referência não sanitizada: ${filePath}`
       ).toBe(false);
+    }
+  });
+
+  it("8. enforces visual setup progress feedback and LGPD compliance (PII redaction + Art. 18 Right to Erasure)", () => {
+    expect(LGPD_COMPLIANCE_POLICY.privacyByDesign.localProcessingDefault).toBe(true);
+    expect(LGPD_COMPLIANCE_POLICY.privacyByDesign.zeroTelemetry).toBe(true);
+    expect(LGPD_COMPLIANCE_POLICY.privacyByDesign.autoRedactPiiBeforeExternalApi).toBe(true);
+
+    const steps = getOllamaVisualSetupSteps("model_pull_progress");
+    expect(steps.length).toBe(7);
+    const activeStep = steps.find((s) => s.id === "model_pull_progress");
+    expect(activeStep?.status).toBe("in_progress");
+    expect(activeStep?.percent).toBe(85);
+
+    const sampleWithPii =
+      "Cliente João CPF 123.456.789-00, CNPJ 12.345.678/0001-99, email joao@empresa.com.br, tel (11) 98765-4321, token Bearer abcdefghijklmnop";
+    const redacted = redactLgpdPersonalData(sampleWithPii);
+    expect(redacted.redactedCount).toBe(5);
+    expect(redacted.sanitizedText).toContain("[CPF_PROTEGIDO_LGPD]");
+    expect(redacted.sanitizedText).toContain("[CNPJ_PROTEGIDO_LGPD]");
+    expect(redacted.sanitizedText).toContain("[EMAIL_PROTEGIDO_LGPD]");
+    expect(redacted.sanitizedText).toContain("[TELEFONE_PROTEGIDO_LGPD]");
+    expect(redacted.sanitizedText).toContain("[CREDENTIAL_PROTEGIDA_LGPD]");
+    expect(redacted.sanitizedText).not.toContain("123.456.789-00");
+    expect(redacted.sanitizedText).not.toContain("joao@empresa.com.br");
+
+    const db = openFlowGraphDatabase(":memory:");
+    try {
+      seedFlowGraphDatabase(db);
+      composeCommonFlowFromBlocks(db, {
+        slug: "custom-user-flow-lgpd",
+        displayName: "Fluxo do Usuário",
+        blockIds: ["trigger-outlook-new-email", "action-send-email-html"]
+      });
+      const purged = purgeUserLocalDataLgpd(db);
+      expect(purged.deletedCustomFlows).toBe(1);
+    } finally {
+      db.close();
     }
   });
 });

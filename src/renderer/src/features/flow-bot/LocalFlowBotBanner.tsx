@@ -48,7 +48,10 @@ export function LocalFlowBotBanner(props: { visible?: () => boolean }) {
             border: "1px solid var(--openbot-glass-border)",
           }}
         >
-          <span>Guardrails: Ativos | Novos Agentes/MCPs: Bloqueados | Fluxos &gt; 8 nós: Opção API</span>
+          <span>
+            Guardrails: Ativos | Novos Agentes/MCPs: Bloqueados | Fluxos &gt; 8 nós: Opção API | 🛡️ LGPD: 100% Local
+            &amp; Anonimização PII
+          </span>
         </div>
       </section>
     </Show>

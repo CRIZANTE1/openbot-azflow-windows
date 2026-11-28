@@ -34,8 +34,15 @@ function Write-Warn([string]$Message) {
 }
 
 # ------------------------------------------------------------------------------
+# 0. Termo de Conformidade LGPD (Lei 13.709/2018) & Feedback Visual
+# ------------------------------------------------------------------------------
+Write-Progress -Activity "OpenBot AzFlow Windows Setup" -Status "1/5 - Validando Conformidade LGPD (Processamento 100% Local & Zero Telemetria)" -PercentComplete 10
+Write-Step "[LGPD - Lei 13.709/2018] Modo Privacy-by-Design ativo: Processamento 100% local via SQLite e Ollama loopback (127.0.0.1:11434). Zero telemetria externa."
+
+# ------------------------------------------------------------------------------
 # 1. Verify Windows OS Version (Build 19045+ / 64-bit)
 # ------------------------------------------------------------------------------
+Write-Progress -Activity "OpenBot AzFlow Windows Setup" -Status "2/5 - Verificando Windows 64-bit (Build 19045+)" -PercentComplete 25
 Write-Step "Verificando sistema operacional Windows x64 (Build 19045+)..."
 if (-not [Environment]::Is64BitOperatingSystem) {
     throw "Este instalador requer Windows 64-bit (x64)."
