@@ -72,7 +72,7 @@ node dist/cli.js create-connection --env=$ENV --connector=shared_teams --no-brow
 ```bash
 # Share with a user (CanUse or CanUseAndShare)
 node dist/cli.js share-connection --env=$ENV --connector=shared_teams --connection=<name> \
-  --principal=<user-object-id> --role=CanUse
+  --princomitel=<user-object-id> --role=CanUse
 ```
 
 ## Critical Rules

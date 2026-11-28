@@ -18,7 +18,7 @@
       ],
       "relative_path": "create-flow.md",
       "skill_dir_path": "create-flow/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/create-flow/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/create-flow/SKILL.md",
       "size_bytes": 4518
     },
     {
@@ -37,7 +37,7 @@
       ],
       "relative_path": "build-flow.md",
       "skill_dir_path": "build-flow/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/build-flow/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/build-flow/SKILL.md",
       "size_bytes": 10023
     },
     {
@@ -55,7 +55,7 @@
       ],
       "relative_path": "debug-flow.md",
       "skill_dir_path": "debug-flow/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/debug-flow/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/debug-flow/SKILL.md",
       "size_bytes": 7015
     },
     {
@@ -73,7 +73,7 @@
       ],
       "relative_path": "diagnose-flow.md",
       "skill_dir_path": "diagnose-flow/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/diagnose-flow/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/diagnose-flow/SKILL.md",
       "size_bytes": 4964
     },
     {
@@ -91,7 +91,7 @@
       ],
       "relative_path": "browse-flows.md",
       "skill_dir_path": "browse-flows/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/browse-flows/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/browse-flows/SKILL.md",
       "size_bytes": 2063
     },
     {
@@ -111,7 +111,7 @@
       ],
       "relative_path": "manage-flows.md",
       "skill_dir_path": "manage-flows/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/manage-flows/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/manage-flows/SKILL.md",
       "size_bytes": 4146
     },
     {
@@ -129,7 +129,7 @@
       ],
       "relative_path": "manage-desktop-flows.md",
       "skill_dir_path": "manage-desktop-flows/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/manage-desktop-flows/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/manage-desktop-flows/SKILL.md",
       "size_bytes": 3314
     },
     {
@@ -147,7 +147,7 @@
       ],
       "relative_path": "route-environments.md",
       "skill_dir_path": "route-environments/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/route-environments/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/route-environments/SKILL.md",
       "size_bytes": 3064
     },
     {
@@ -166,7 +166,7 @@
       ],
       "relative_path": "setup.md",
       "skill_dir_path": "setup/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/setup/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/setup/SKILL.md",
       "size_bytes": 14039
     },
     {
@@ -183,7 +183,7 @@
       ],
       "relative_path": "telemetry.md",
       "skill_dir_path": "telemetry/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/telemetry/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/telemetry/SKILL.md",
       "size_bytes": 2546
     },
     {
@@ -199,7 +199,7 @@
       ],
       "relative_path": "report-issue.md",
       "skill_dir_path": "report-issue/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/report-issue/SKILL.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/skills/report-issue/SKILL.md",
       "size_bytes": 584
     },
     {
@@ -218,7 +218,7 @@
       ],
       "relative_path": "definition-reference.md",
       "skill_dir_path": "definition-reference/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/definition-reference.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/definition-reference.md",
       "size_bytes": 7369
     },
     {
@@ -236,7 +236,7 @@
       ],
       "relative_path": "connection-patterns.md",
       "skill_dir_path": "connection-patterns/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/connection-patterns.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/connection-patterns.md",
       "size_bytes": 2727
     },
     {
@@ -255,15 +255,15 @@
       ],
       "relative_path": "error-troubleshooting.md",
       "skill_dir_path": "error-troubleshooting/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/error-troubleshooting.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/error-troubleshooting.md",
       "size_bytes": 12896
     },
     {
       "skill_id": "power-automate-engineering-blueprint",
       "name": "power-automate",
-      "title": "⚡ Power Automate Engineering & Resilience Blueprint",
+      "title": "Power Automate Defensive Engineering Blueprint",
       "category": "architecture",
-      "description": "Especialista em arquitetura, engenharia, desenvolvimento defensivo e governança de fluxos Power Automate (Cloud Flows, Desktop Flows, Dataverse Solutions, OData no SharePoint, Integração com Copilot Studio e AI Builder). Use ao criar, refatorar, depurar ou atualizar fluxos programaticamente via Dataverse Web API, otimizar consultas OData, tratar sensibilidade de caixa, implementar upserts resilientes e orquestrar aprovações.",
+      "description": "Guia de engenharia defensiva para Cloud Flows, prevenção de Case Sensitivity em consultas OData, upserts idempotentes e orquestração de aprovações.",
       "triggers": [
         "odata",
         "toupper",
@@ -275,28 +275,28 @@
       ],
       "relative_path": "power-automate-engineering-blueprint.md",
       "skill_dir_path": "power-automate-engineering-blueprint/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.agents/skills-library/power-automate/SKILL.md",
+      "source_path": "/workspace/.agents/skills-library/power-automate/SKILL.md",
       "size_bytes": 14486
     },
     {
-      "skill_id": "powerplatform-sst-agent-blueprint",
-      "name": "powerplatform-sst-agent-blueprint",
-      "title": "🛡️ Power Platform & Copilot Studio SST Blueprint",
-      "category": "agents-sst",
-      "description": "Blueprint arquitetural e operacional completo para criação, migração e governança de Agentes Copilot Studio Standard, fluxos Power Automate com AI Builder OCR e sistemas de auditoria SST/UNIDADE_OP. Use ao desenvolver, migrar, debugar ou integrar bots no Dataverse, pipelines de OCR de PDF, varredura de pendências SST e fluxos com aprovações no Teams.",
+      "skill_id": "copilot-studio-agent-blueprint",
+      "name": "copilot-studio-agent-blueprint",
+      "title": "Copilot Studio & Power Automate AI Agent Blueprint",
+      "category": "agents-compliance",
+      "description": "Blueprint arquitetural completo para criação e orquestração de Agentes IA no Copilot Studio, fluxos com OCR e aprovações no Microsoft Teams.",
       "triggers": [
-        "sst",
+        "compliance",
         "agente ia",
-        "UNIDADE_OP",
-        "anexo u",
-        "anexo c",
-        "empilhadeira",
+        "operacional",
+        "Template Padrão",
+        "Template Padrão",
+        "operacional",
         "copilot studio",
         "ocr"
       ],
-      "relative_path": "powerplatform-sst-agent-blueprint.md",
-      "skill_dir_path": "powerplatform-sst-agent-blueprint/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.agents/skills-library/powerplatform-sst-agent-blueprint/SKILL.md",
+      "relative_path": "copilot-studio-agent-blueprint.md",
+      "skill_dir_path": "copilot-studio-agent-blueprint/SKILL.md",
+      "source_path": "/workspace/.agents/skills-library/copilot-studio-agent-blueprint/SKILL.md",
       "size_bytes": 30587
     },
     {
@@ -313,7 +313,7 @@
       ],
       "relative_path": "cli-reference.md",
       "skill_dir_path": "cli-reference/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/cli-reference.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/cli-reference.md",
       "size_bytes": 4471
     },
     {
@@ -329,7 +329,7 @@
       ],
       "relative_path": "telemetry-reference.md",
       "skill_dir_path": "telemetry-reference/SKILL.md",
-      "source_path": "/Users/cristiancarlos/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/telemetry.md",
+      "source_path": "/workspace/.gemini/mcp-servers/power-platform-skills/plugins/power-automate/references/telemetry.md",
       "size_bytes": 3715
     }
   ]

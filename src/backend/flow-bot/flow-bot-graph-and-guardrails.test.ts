@@ -89,12 +89,12 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
     }
   });
 
-  it("3. queries large flows (e.g. 107-node auto_sst_standard) via SQLite Graph without blowing up local context", () => {
+  it("3. queries large flows (e.g. 107-node flow_26_enterprise_master_compliance_orchestrator) via SQLite Graph without blowing up local context", () => {
     const db = openFlowGraphDatabase(":memory:");
     try {
       seedFlowGraphDatabase(db);
 
-      const topology = getFlowTopologyCompact(db, "auto-sst-standard");
+      const topology = getFlowTopologyCompact(db, "flow-26-enterprise-master-compliance-orchestrator");
       expect(topology).not.toBeNull();
       expect(topology?.flow.node_count).toBe(107);
       expect(topology?.flow.complexity_tier).toBe("large");
@@ -102,7 +102,7 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
       // Compact topology stays lightweight (< 400 tokens even for 107-node flow)
       expect(topology?.estimatedTokens).toBeLessThan(400);
 
-      const rootNodes = getSubgraphNodes(db, "auto-sst-standard", null);
+      const rootNodes = getSubgraphNodes(db, "flow-26-enterprise-master-compliance-orchestrator", null);
       expect(rootNodes.length).toBeGreaterThan(0);
     } finally {
       db.close();
@@ -128,7 +128,7 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
         db,
         {
           skillId: "build-flow",
-          flowSlug: "fluxo-b-1-emails",
+          flowSlug: "flow-21-transactional-email-dispatcher",
           action: "compile-wdl",
           retrigger: true
         },
@@ -274,7 +274,26 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
       path.join(repoRoot, "README_WINDOWS_AZFLOW.md")
     ];
 
-    const forbiddenRegex = new RegExp(["vibra", "petrobras", "baeri"].join("|"), "i");
+    const forbiddenRegex = new RegExp(
+      [
+        "vibra",
+        "petrobras",
+        "baeri",
+        "barueri",
+        "sisso",
+        "opsul",
+        "opns",
+        "sigs",
+        "obcomp",
+        "ssmas",
+        "ssma",
+        "cipa",
+        "empilhadeira",
+        "fernanda\\s+fogar",
+        "cristian\\s+ferreira"
+      ].join("|"),
+      "i"
+    );
     const filesToCheck: string[] = [];
     for (const target of targets) {
       if (!fs.existsSync(target)) continue;

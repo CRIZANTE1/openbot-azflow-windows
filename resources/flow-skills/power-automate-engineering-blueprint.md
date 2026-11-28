@@ -19,7 +19,7 @@ O conector do SharePoint Online (`shared_sharepointonline`) executa consultas OD
 
 > [!CAUTION]
 > ### 🚨 O Risco de Duplicação em Operações de Upsert
-> Se um fluxo consulta um item para verificar existência (`GetItems` com `$filter: Title eq '<nome>'`) e o nome vem em formato misto/Title Case (ex.: `Cristian Ferreira Carlos`) enquanto a lista armazena em caixa alta (`CRISTIAN FERREIRA CARLOS`):
+> Se um fluxo consulta um item para verificar existência (`GetItems` com `$filter: Title eq '<nome>'`) e o nome vem em formato misto/Title Case (ex.: `Joao da Silva`) enquanto a lista armazena em caixa alta (`Joao da Silva`):
 > 1. A consulta OData retorna **0 registros** (`value: []`).
 > 2. A condição `length(body('GetItems')?['value']) > 0` avalia como `false`.
 > 3. O fluxo entra no ramo `else` e executa `Create item`, **gerando um registro duplicado** na base!
@@ -55,12 +55,12 @@ No mecanismo de expressões do Power Automate:
 Ao gerar e consultar chaves compostas para deduplicação de ações pendentes (ex.: ausência de documentos):
 - **Criação:**
   ```powerautomate
-  "item/ChaveDocumento": "@concat('SEM_ASO|', toUpper(items('Loop')?['pessoa']))"
-  "item/IdControleSST": "@concat('SEM_ASO|', toUpper(items('Loop')?['pessoa']))"
+  "item/ChaveDocumento": "@concat('MISSING_DOC|', toUpper(items('Loop')?['pessoa']))"
+  "item/IdControleSST": "@concat('MISSING_DOC|', toUpper(items('Loop')?['pessoa']))"
   ```
 - **Consulta de Existência:**
   ```powerautomate
-  $filter: @concat('StatusAcao eq ''Aberto'' and ChaveDocumento eq ''SEM_ASO|', toUpper(replace(coalesce(items('Loop')?['pessoa'], ''), '''', '''''')), '''')
+  $filter: @concat('StatusAcao eq ''Aberto'' and ChaveDocumento eq ''MISSING_DOC|', toUpper(replace(coalesce(items('Loop')?['pessoa'], ''), '''', '''''')), '''')
   ```
 
 ---
@@ -90,7 +90,7 @@ Ao atualizar itens existentes (`PatchItem` / `Update item`):
 ---
 
 ### 1.6. Codificação do Caractere `+` em `CopyFileAsync` do SharePoint (`HTTP 400: The system cannot find the file specified`)
-Quando arquivos enviados ao SharePoint contêm o sinal de adição `+` no nome (ex.: `Fernanda Fogar - 06 - NR-6 EPI Certificado + Conteudo Programatico.pdf`), a ação `Copy file` (`CopyFileAsync`) falha com `HTTP 400: The system cannot find the file specified`, pois o endpoint REST do SharePoint decodifica `+` como espaço em branco ao resolver `sourceFileId`.
+Quando arquivos enviados ao SharePoint contêm o sinal de adição `+` no nome (ex.: `Maria Souza - 06 - NR-6 EPI Certificado + Conteudo Programatico.pdf`), a ação `Copy file` (`CopyFileAsync`) falha com `HTTP 400: The system cannot find the file specified`, pois o endpoint REST do SharePoint decodifica `+` como espaço em branco ao resolver `sourceFileId`.
 - **Regra Defensiva Obrigatória:**
   1. No parâmetro `sourceFileId` da ação `CopyFileAsync`, substituir `+` por `%2B`:
      ```powerautomate
@@ -114,7 +114,7 @@ flowchart TD
 ```
 
 ### 2.1. Filtragem Server-Side no Dataverse (`fetchXml`) e Prevenção de `ContextTokenLimitExceeded`
-Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do Dataverse (`sst_colaboradors`, `sst_documentossts`, `sst_planoacaossts`):
+Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do Dataverse (`corp_employees`, `corp_documents`, `corp_actionplans`):
 1. **A Armadilha dos Parâmetros Opcionais Ocultos em `TaskDialog`:**
    - No Copilot Studio (`componenttype: 9` — `TaskDialog`), parâmetros opcionais do conector (`required: false` no Swagger) que não estejam declarados explicitamente na lista `inputs:` como `AutomaticTaskInput` **são invisíveis para o LLM**. Sem isso, o LLM baixa a tabela inteira com mais de 35 colunas de metadados por linha e estoura `ContextTokenLimitExceeded`.
 2. **A Restrição do Compilador `PvaPublish` (`InvalidPropertyPath` para `$`):**
@@ -122,13 +122,13 @@ Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do 
 3. **A Solução Canônica — `propertyName: fetchXml` (`AutomaticTaskInput`):**
    - Declarar `propertyName: fetchXml` (`shouldPromptUser: false`) na ação `ListRecordsWithOrganization`.
    - O `fetchXml` compila sem erros e força o **SQL do Dataverse a executar no servidor**:
-     - Filtro `WHERE` (`<filter type="and"><condition attribute="sst_nomefuncionario" operator="like" value="%CRISTIAN%"/></filter>`)
-     - Projeção de colunas `SELECT` (`<attribute name="sst_titulo"/>...`)
+     - Filtro `WHERE` (`<filter type="and"><condition attribute="corp_nomefuncionario" operator="like" value="%JOAO%"/></filter>`)
+     - Projeção de colunas `SELECT` (`<attribute name="corp_titulo"/>...`)
      - Limite `TOP` (`<fetch top="25">`)
      - Agregação SQL (`<fetch aggregate="true">`)
 4. **Roteamento Cross-Environment (`organization` explícito):**
-   - Quando o bot reside no ambiente `Default` (`org165415fc`) e as tabelas SST residem no ambiente `GOVERNANCA_SST_RELACIONAL` (`https://org-enterprise.crm.dynamics.com`), todas as ações devem usar `ListRecordsWithOrganization` / `GetItemWithOrganization` / `CreateRecordWithOrganization` / `UpdateRecordWithOrganization` com `ManualTaskInput` `organization: https://org-enterprise.crm.dynamics.com` (evitando `HTTP 404 Resource not found for the segment`).
-   - Atenção à diferença de nomenclatura: `entityName` no `ManualTaskInput` usa o plural (`sst_colaboradors`, `sst_documentossts`, `sst_planoacaossts`), enquanto `<entity name="...">` dentro do `fetchXml` usa o nome lógico singular (`sst_colaborador`, `sst_documentosst`, `sst_planoacaosst`).
+   - Quando o bot reside no ambiente `Default` (`org-enterprise`) e as tabelas Compliance residem no ambiente `GOVERNANCA_corp_RELACIONAL` (`https://org-enterprise.crm.dynamics.com`), todas as ações devem usar `ListRecordsWithOrganization` / `GetItemWithOrganization` / `CreateRecordWithOrganization` / `UpdateRecordWithOrganization` com `ManualTaskInput` `organization: https://org-enterprise.crm.dynamics.com` (evitando `HTTP 404 Resource not found for the segment`).
+   - Atenção à diferença de nomenclatura: `entityName` no `ManualTaskInput` usa o plural (`corp_employees`, `corp_documents`, `corp_actionplans`), enquanto `<entity name="...">` dentro do `fetchXml` usa o nome lógico singular (`corp_employees`, `corp_documents`, `corp_actionplans`).
 
 ### 2.2. Invocação do Agente via `InvokeAgent_V2`
 ```json
@@ -137,7 +137,7 @@ Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do 
   "inputs": {
     "parameters": {
       "body/prompt": "@{outputs('Compor_Texto_Extraido')}",
-      "body/agentId": "new_AssistenteSST"
+      "body/agentId": "new_EnterpriseAssistantAgent"
     },
     "host": {
       "apiId": "/providers/Microsoft.PowerApps/apis/shared_agentnode",
@@ -148,15 +148,15 @@ Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do 
 }
 ```
 
-### 2.3. Blindagem de Schema em Fluxos Cross-Environment (`auto_sst_standard` $\to$ Dataverse)
+### 2.3. Blindagem de Schema em Fluxos Cross-Environment (`flow_26_enterprise_master_compliance_orchestrator` $\to$ Dataverse)
 Quando fluxos do Power Automate (`CreateRecordWithOrganization` / `UpdateRecordWithOrganization`) gravam resultados extraídos por IA nas tabelas relacionais do Dataverse:
 1. **Truncamento Defensivo contra `MaxLength Exceeded` (`@take(..., 50)`):**
-   - Colunas textuais curtas do Dataverse (como `sst_crmmedico` em `sst_documentossts`, cujo `maxLength` é `50`) falham com `HTTP 400 Bad Request` se o LLM retornar nome do médico + CRM + observações.
+   - Colunas textuais curtas do Dataverse (como `corp_crmmedico` em `corp_documents`, cujo `maxLength` é `50`) falham com `HTTP 400 Bad Request` se o LLM retornar nome do médico + CRM + observações.
    - **Regra Obrigatória:** Envolver sempre campos textuais extraídos por IA com `@take(coalesce(..., ''), 50)` (ou o limite exato da coluna).
-2. **Mapeamento Estrito de Prefixos Publicadores (`sst_*`) na Matriz (`sst_colaboradors`):**
+2. **Mapeamento Estrito de Prefixos Publicadores (`sst_*`) na Matriz (`corp_employees`):**
    - Diferente das listas legadas do SharePoint (`ASO_Status`, `Empresa`, `Funcao`, `CPF`, `Integracao_Status`), o conector Dataverse rejeita propriedades sem o prefixo lógico da tabela (`HTTP 400: Invalid property 'ASO_Status'`).
    - Utilize estritamente os nomes lógicos do schema Dataverse:
-     - `item/sst_aso_status`, `item/sst_aso_validadetexto`, `item/sst_empresa`, `item/sst_funcao`, `item/sst_cpf`, `item/sst_integracao_status`, `item/sst_statusoperacional`, `item/sst_pendenciasativas`.
+     - `item/corp_aso_status`, `item/corp_aso_validadetexto`, `item/corp_empresa`, `item/corp_funcao`, `item/corp_cpf`, `item/corp_integracao_status`, `item/corp_statusoperacional`, `item/corp_pendenciasativas`.
 3. **Visualização em Power Apps Code Apps:**
    - Para construção e deploy da interface visual conectada a essas tabelas, consulte a skill **`powerapps-codeapps-dataverse`**.
 
@@ -191,7 +191,7 @@ Quando o editor Maker não puder ser usado ou for necessária alteração em lot
    > Em fluxos modernos de nuvem (`category: 5`), o Dataverse aceita o PATCH direto retornando `HTTP 204 No Content` mantendo o fluxo ativo (`statecode: 1, statuscode: 2`).
 
 ### 3.2. Script Python Utilitário para Patch Seguro
-Consulte o script de referência em [patch_workflow.py](file:///Users/cristiancarlos/.agents/skills/power-automate/references/patch_workflow.py).
+Consulte o script de referência em [patch_workflow.py](https://learn.microsoft.com/power-automate).
 
 ---
 

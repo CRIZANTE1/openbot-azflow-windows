@@ -170,7 +170,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           operationId: "OnUpdatedItem"
         },
         parameters: {
-          dataset: "https://enterprise.sharepoint.com/teams/SSMAS-InspecoesRequisitosLegais",
+          dataset: "https://enterprise.sharepoint.com/teams/CORP-InspecoesRequisitosLegais",
           table: "2a6d3ac7-1942-42bc-bc1d-6a073e93d628"
         }
       }
@@ -262,7 +262,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           operationId: "InvokeAgent"
         },
         parameters: {
-          "body/agentId": "new_AgenteConciergeOperacional",
+          "body/agentId": "new_EnterpriseCopilotAgent",
           "body/prompt":
             "Analise os dados recebidos pelo gatilho e gere um parecer executivo objetivo para encaminhamento."
         }

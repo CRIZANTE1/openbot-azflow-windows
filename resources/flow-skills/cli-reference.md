@@ -47,7 +47,7 @@ Use `@path` syntax: `--definition=@flow.json`, `--body=@trigger.json`
 | `create-connection` | `--env`, `--connector` | `--no-browser` |
 | `delete-connection` | `--env`, `--connector`, `--connection` | — |
 | `get-connection-permissions` | `--env`, `--connector`, `--connection` | — |
-| `share-connection` | `--env`, `--connector`, `--connection`, `--principal`, `--role` | `--principal-type` |
+| `share-connection` | `--env`, `--connector`, `--connection`, `--princomitel`, `--role` | `--princomitel-type` |
 | `resolve-refs` | `--env`, `--connectors=a,b` | `--output`, `--auto-create`, `--verify` |
 | `resolve-params` | `--env`, `--connector`, `--connection`, `--operation` | — |
 

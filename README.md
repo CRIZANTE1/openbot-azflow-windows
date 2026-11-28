@@ -11,7 +11,7 @@
 [![Skills: Lazy + Re-Trigger](https://img.shields.io/badge/Skills_Sob_Demanda-0_no_Boot_%7C_18_Indexadas-8b5cf6)](./resources/flow-skills/index.json)
 [![LGPD Compliant](https://img.shields.io/badge/LGPD-Lei_13.709%2F2018_%7C_100%25_Local-10b981)](./src/backend/flow-bot/flow-lgpd-and-setup.ts)
 
-[**📥 Baixar Instalador Windows (`.exe`)**](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow) • [**🗺️ Simulador HTML do User Flow**](./userflow-html/index.html) • [**📘 Arquitetura Detalhada**](./README_WINDOWS_AZFLOW.md) • [**📜 Licença Apache 2.0**](./LICENSE)
+[**📥 Baixar Instalador Windows (`.exe`)**](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow) • [**📘 Arquitetura Detalhada**](./README_WINDOWS_AZFLOW.md) • [**📜 Licença Apache 2.0**](./LICENSE)
 
 </div>
 
@@ -58,7 +58,7 @@ Baixe os binários prontos para **Windows 10 (Versão 22H2 / Build 19045+) e Win
 | :--- | :--- | :--- |
 | **[`OpenBot-AzFlow-Windows-Setup-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Setup-x64.exe)** | `112 MB` | **Instalador Executável Windows x64:** Apresenta o termo LGPD, barra de progresso visual (Etapas 1 a 6), instala automaticamente o Ollama para Windows, baixa o modelo `qwen2.5-coder:1.5b` e provisiona o banco SQLite local. |
 | **[`azflow-cli-win-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/azflow-cli-win-x64.exe)** | `112 MB` | **CLI & Servidor MCP Standalone Windows x64:** Binário único contendo os 40 fluxos em grafo, 18 skills sob demanda, 8 blocos modulares, Guardrails e filtro LGPD. |
-| **[`OpenBot-AzFlow-Windows-Portable-x64.zip`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Portable-x64.zip)** | `1.2 MB` | **Pacote Portátil Completo:** Código-fonte, scripts PowerShell, banco SQLite pré-populado e as 6 telas HTML interativas do User Flow. |
+| **[`OpenBot-AzFlow-Windows-Portable-x64.zip`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Portable-x64.zip)** | `1.2 MB` | **Pacote Portátil Completo:** Código-fonte, scripts PowerShell, catálogo dos 40 fluxos, 18 skills e banco SQLite pré-populado. |
 | **[`az-flow-graph.db`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/az-flow-graph.db)** | `1.8 MB` | **Banco SQLite 3 (WAL):** Pré-populado com as 6 tabelas do Grafo (`40 fluxos`, `995 nós`, `982 arestas`, `18 skills`, `8 blocos`). |
 | **[`SHA256SUMS.txt`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/SHA256SUMS.txt)** | `380 B` | Checksums SHA-256 para validação criptográfica dos artefatos. |
 
@@ -137,7 +137,7 @@ Todas as **18 skills e referências técnicas** abaixo estão indexadas em `az_f
 | 8 | `debug-flow` | `debugging` | Execução de testes (`run_flow`, `smoke_test`) e inspeção de histórico de execuções. |
 | 9 | `diagnose-flow` | `diagnostics` | Diagnóstico automático de falhas (`diagnose_run`) e validação de expressões WDL. |
 | 10 | `power-automate-engineering-blueprint` | `blueprint` | Engenharia defensiva: prevenção de Case Sensitivity OData, upserts idempotentes e aprovações. |
-| 11 | `powerplatform-sst-agent-blueprint` | `blueprint` | Orquestração de Agentes Copilot Studio Standard (`InvokeAgent`), AI Builder OCR e alertas no Teams. |
+| 11 | `copilot-studio-agent-blueprint` | `blueprint` | Orquestração de Agentes Copilot Studio Standard (`InvokeAgent`), AI Builder OCR e alertas no Teams. |
 | 12 | `definition-reference` | `reference` | Referência completa do schema WDL (`triggers`, `actions`, `scopes`, `loops`, `runAfter`). |
 | 13 | `connection-patterns` | `reference` | Padrões de injeção de `$connections`, `$authentication` e `connectionReferences`. |
 | 14 | `error-troubleshooting` | `reference` | Catálogo de resolução de erros de API, permissões, OData e throttling. |
@@ -145,18 +145,6 @@ Todas as **18 skills e referências técnicas** abaixo estão indexadas em `az_f
 | 16 | `telemetry` | `observability` | Análise de performance e métricas de execução de fluxos. |
 | 17 | `telemetry-reference` | `reference` | Especificação de auditoria local sem telemetria externa. |
 | 18 | `report-issue` | `support` | Diagnóstico estruturado de conectores e dependências. |
-
----
-
-## 🖥️ Simulador HTML Interativo do User Flow (6 Telas)
-
-Você pode abrir e testar visualmente todas as etapas da jornada do usuário diretamente no navegador abrindo [`userflow-html/index.html`](./userflow-html/index.html):
-
-1. **[`00-instalador-visual-ollama-e-lgpd.html`](./userflow-html/00-instalador-visual-ollama-e-lgpd.html)** — Assistente visual de instalação do Ollama com barra de progresso passo a passo + Central LGPD (Consentimento, Anonimizador PII ao vivo e Direito de Eliminação Art. 18).
-2. **[`01-painel-agente-unico-guardrails.html`](./userflow-html/01-painel-agente-unico-guardrails.html)** — Painel Single-Agent sem login e testador interativo do motor de Guardrails.
-3. **[`02-skills-sob-demanda-retrigger.html`](./userflow-html/02-skills-sob-demanda-retrigger.html)** — Simulador visual das 4 fases (`0 Skills no Boot ➔ Locate ➔ Execute ➔ Re-Trigger`) para as 18 skills.
-4. **[`03-grafo-sqlite-40-fluxos-construtor.html`](./userflow-html/03-grafo-sqlite-40-fluxos-construtor.html)** — Explorador dos 40 fluxos (`995 nós` e `982 arestas`) e construtor interativo de blocos comuns com gatilho automático de opção de API acima de 8 nós.
-5. **[`04-confirmacao-diagrama-login-azure-deploy.html`](./userflow-html/04-confirmacao-diagrama-login-azure-deploy.html)** — Fluxo de confirmação obrigatória do Diagrama Mermaid, login Microsoft Entra ID (`az login`) e compilação SQLite ➔ WDL JSON.
 
 ---
 
