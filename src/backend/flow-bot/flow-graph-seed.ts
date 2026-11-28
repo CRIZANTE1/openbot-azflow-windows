@@ -170,7 +170,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           operationId: "OnUpdatedItem"
         },
         parameters: {
-          dataset: "https://contoso.sharepoint.com/teams/SSMAS-InspecoesRequisitosLegais",
+          dataset: "https://enterprise.sharepoint.com/teams/SSMAS-InspecoesRequisitosLegais",
           table: "2a6d3ac7-1942-42bc-bc1d-6a073e93d628"
         }
       }
@@ -195,7 +195,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           operationId: "SendEmailV2"
         },
         parameters: {
-          "emailMessage/To": "automacao@corp.local",
+          "emailMessage/To": "notificacoes@empresa.com.br",
           "emailMessage/Subject": "[Automação Azure] Notificação Automática",
           "emailMessage/Body": "<p>Processamento automático concluído com sucesso.</p>",
           "emailMessage/Importance": "Normal"
@@ -224,7 +224,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
         parameters: {
           poster: "Flow bot",
           location: "Chat with Flow bot",
-          "body/recipient": "automacao@corp.local",
+          "body/recipient": "notificacoes@empresa.com.br",
           "body/messageBody": JSON.stringify({
             $schema: "http://adaptivecards.io/schemas/adaptive-card.json",
             type: "AdaptiveCard",
@@ -262,7 +262,7 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
           operationId: "InvokeAgent"
         },
         parameters: {
-          "body/agentId": "new_AgenteConciergeEmpilhadeira",
+          "body/agentId": "new_AgenteConciergeOperacional",
           "body/prompt":
             "Analise os dados recebidos pelo gatilho e gere um parecer executivo objetivo para encaminhamento."
         }

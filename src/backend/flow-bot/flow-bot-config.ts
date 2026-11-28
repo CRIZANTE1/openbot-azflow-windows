@@ -80,7 +80,7 @@ export interface AzFlowBotConfig {
 export const AZ_FLOW_BOT_CONFIG: AzFlowBotConfig = Object.freeze({
   preconfiguredLocalModel: true,
   executionModeBanner:
-    "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434) • Agente Único: Arquiteto de Fluxos Azure • 40 Fluxos em Grafo SQLite • 18 Skills Sob Demanda",
+    "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434) • Agente Único de Fluxos Azure • 40 Fluxos em Grafo SQL • 18 Skills Sob Demanda",
   singleAgentLock: Object.freeze({
     enabled: true,
     agentId: "az-flow-architect",
