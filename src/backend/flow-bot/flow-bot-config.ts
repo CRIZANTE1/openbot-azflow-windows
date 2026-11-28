@@ -49,6 +49,10 @@ export interface AzFlowBotLocalModelConfig {
   readonly fallbackModel: "gemma2:2b";
   readonly temperature: 0.0;
   readonly windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit";
+  readonly autoInstallOnWindows: true;
+  readonly autoPullModelOnBoot: true;
+  readonly installerUrl: "https://ollama.com/download/OllamaSetup.exe";
+  readonly wingetPackageId: "Ollama.Ollama";
 }
 
 export interface AzFlowBotSkillsPolicy {
@@ -95,7 +99,11 @@ export const AZ_FLOW_BOT_CONFIG: AzFlowBotConfig = Object.freeze({
     defaultModel: "qwen2.5-coder:1.5b",
     fallbackModel: "gemma2:2b",
     temperature: 0.0,
-    windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit"
+    windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit",
+    autoInstallOnWindows: true,
+    autoPullModelOnBoot: true,
+    installerUrl: "https://ollama.com/download/OllamaSetup.exe",
+    wingetPackageId: "Ollama.Ollama"
   }),
   skillsPolicy: Object.freeze({
     preloadOnBoot: false,

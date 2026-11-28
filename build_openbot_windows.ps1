@@ -65,8 +65,29 @@ if (-not $OllamaCmd) {
     }
 }
 
+if (-not $OllamaCmd) {
+    Write-Step "Ollama nao detectado na maquina. Instalando Ollama para Windows automaticamente..."
+    $WingetCmd = Get-Command "winget" -ErrorAction SilentlyContinue
+    if ($WingetCmd) {
+        Write-Step "Instalando via Winget (winget install --id Ollama.Ollama --silent)..."
+        & winget install --id Ollama.Ollama -e --silent --accept-package-agreements --accept-source-agreements
+    }
+    $LocalOllamaPath = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
+    if (-not (Test-Path -LiteralPath $LocalOllamaPath)) {
+        $SetupInstaller = Join-Path $env:TEMP "OllamaSetup.exe"
+        Write-Step "Baixando instalador oficial https://ollama.com/download/OllamaSetup.exe ..."
+        Invoke-WebRequest -Uri "https://ollama.com/download/OllamaSetup.exe" -OutFile $SetupInstaller -UseBasicParsing
+        Write-Step "Executando instalacao silenciosa (OllamaSetup.exe /SILENT /NORESTART)..."
+        Start-Process -FilePath $SetupInstaller -ArgumentList "/SILENT", "/NORESTART" -Wait
+    }
+    if (Test-Path -LiteralPath $LocalOllamaPath) {
+        $env:PATH = "$(Split-Path -Parent $LocalOllamaPath);$env:PATH"
+        $OllamaCmd = Get-Command "ollama" -ErrorAction SilentlyContinue
+    }
+}
+
 if ($OllamaCmd) {
-    Write-Ok "Ollama CLI encontrado: $($OllamaCmd.Source)"
+    Write-Ok "Ollama CLI pronto: $($OllamaCmd.Source)"
     try {
         $null = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -Method Get -TimeoutSec 3
         Write-Ok "Servidor Ollama ativo em http://127.0.0.1:11434"
@@ -77,12 +98,12 @@ if ($OllamaCmd) {
     }
 
     if (-not $SkipOllamaPull) {
-        Write-Step "Baixando/verificando modelo local ultra-leve padrao ($OllamaModel)..."
+        Write-Step "Baixando automaticamente o modelo local ultra-leve padrao ($OllamaModel)..."
         & ollama pull $OllamaModel
-        Write-Ok "Modelo local '$OllamaModel' pronto para inferencia zero-custo."
+        Write-Ok "Modelo local '$OllamaModel' instalado e pronto para inferencia local."
     }
 } else {
-    Write-Warn "Ollama nao encontrado no PATH. Instale via: winget install Ollama.Ollama e execute: ollama pull $OllamaModel"
+    throw "Falha ao instalar o Ollama automaticamente. Verifique sua conexao com a internet."
 }
 
 # ------------------------------------------------------------------------------
