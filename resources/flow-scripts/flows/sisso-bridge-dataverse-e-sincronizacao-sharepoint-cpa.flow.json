@@ -1,6 +1,6 @@
 {
   "flow_id": "86e78a43-e0a9-787c-1185-9beeec572f77",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "sisso-bridge-dataverse-e-sincronizacao-sharepoint-cpa",
   "display_name": "SISSO - Bridge Dataverse e Sincronizacao SharePoint CPA",
   "state": "Started",
@@ -46,7 +46,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "ListRecordsWithOrganization",
       "summary": "[ACTION] Listar Requisicoes Pendentes (shared_commondataserviceforapps::ListRecordsWithOrganization) | Dataverse Entity: sisso_requisicaos | OData Filter: sisso_status eq 'Pendente'",
-      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Init_Created\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"$filter\":\"sisso_status eq 'Pendente'\",\"$orderby\":\"createdon asc\",\"$top\":5}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Init_Created\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"$filter\":\"sisso_status eq 'Pendente'\",\"$orderby\":\"createdon asc\",\"$top\":5}}}"
     },
     {
       "node_id": "ForEach_Requisicao_Pendente",
@@ -76,7 +76,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Marcar Processando (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Reset_Var_Created\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Processando\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Reset_Var_Created\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Processando\"}}}}"
     },
     {
       "node_id": "Switch_Operacao",
@@ -106,7 +106,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "ListRecordsWithOrganization",
       "summary": "[ACTION] Bridge Listar Espelho DV (shared_commondataserviceforapps::ListRecordsWithOrganization) | Dataverse Entity: sisso_acidentesps",
-      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Consultar_Acidentes_SP\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"$select\":\"sisso_acidentespid,sisso_sp_id\",\"$top\":500}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Consultar_Acidentes_SP\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"$select\":\"sisso_acidentespid,sisso_sp_id\",\"$top\":500}}}"
     },
     {
       "node_id": "ForEach_Sync_Acidentes_DV",
@@ -156,7 +156,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Acidente DV (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_acidentesps",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=minimal\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"recordId\":\"@{first(body('Filtrar_Acidente_Existente'))?['sisso_acidentespid']}\",\"item\":\"@outputs('Compor_Item_Espelho_DV')\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=minimal\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"recordId\":\"@{first(body('Filtrar_Acidente_Existente'))?['sisso_acidentespid']}\",\"item\":\"@outputs('Compor_Item_Espelho_DV')\"}}}"
     },
     {
       "node_id": "Criar_Acidente_DV",
@@ -166,7 +166,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "CreateRecordWithOrganization",
       "summary": "[ACTION] Criar Acidente DV (shared_commondataserviceforapps::CreateRecordWithOrganization) | Dataverse Entity: sisso_acidentesps",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"CreateRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=minimal\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"item\":\"@outputs('Compor_Item_Espelho_DV')\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"CreateRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=minimal\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_acidentesps\",\"item\":\"@outputs('Compor_Item_Espelho_DV')\"}}}"
     },
     {
       "node_id": "Atualizar_Req_Sync_OK",
@@ -176,7 +176,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Req Sync OK (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"ForEach_Sync_Acidentes_DV\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(json('{\\\"ok\\\":true}'), 'total', length(coalesce(body('Bridge_Consultar_Acidentes_SP')?['value'], body('Bridge_Consultar_Acidentes_SP')?['d']?['results'], json('[]')))))}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"ForEach_Sync_Acidentes_DV\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(json('{\\\"ok\\\":true}'), 'total', length(coalesce(body('Bridge_Consultar_Acidentes_SP')?['value'], body('Bridge_Consultar_Acidentes_SP')?['d']?['results'], json('[]')))))}\"}}}}"
     },
     {
       "node_id": "Bridge_Compor_Prompt",
@@ -206,7 +206,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[AGENT_NODE] Atualizar Req Copiloto OK (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Invocar_Agente\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(json('{\\\"ok\\\":true}'), 'rawResult', string(coalesce(actions('Bridge_Invocar_Agente')?['outputs']?['body']?['result'], actions('Bridge_Invocar_Agente')?['outputs']?['body']?['lastResponse'], actions('Bridge_Invocar_Agente')?['outputs']?['body']?['message'], ''))))}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Invocar_Agente\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(json('{\\\"ok\\\":true}'), 'rawResult', string(coalesce(actions('Bridge_Invocar_Agente')?['outputs']?['body']?['result'], actions('Bridge_Invocar_Agente')?['outputs']?['body']?['lastResponse'], actions('Bridge_Invocar_Agente')?['outputs']?['body']?['message'], ''))))}\"}}}}"
     },
     {
       "node_id": "Bridge_Cond_Trava_Relatorio",
@@ -366,7 +366,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Req Planos OK (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Cond_Atualizar_Acidente_SP\":[\"Succeeded\",\"Skipped\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(setProperty(json('{\\\"ok\\\":true}'), 'created_items', variables('varBridgeCreated')), 'total_created', length(variables('varBridgeCreated'))))}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_Cond_Atualizar_Acidente_SP\":[\"Succeeded\",\"Skipped\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(setProperty(json('{\\\"ok\\\":true}'), 'created_items', variables('varBridgeCreated')), 'total_created', length(variables('varBridgeCreated'))))}\"}}}}"
     },
     {
       "node_id": "Atualizar_Req_Planos_Bloqueado",
@@ -376,7 +376,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Req Planos Bloqueado (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Emissão do Relatório Final obrigatória antes de criar planos no SharePoint.\",\"sisso_resposta_json\":\"{\\\"ok\\\":false,\\\"error\\\":\\\"Emissão do Relatório Final obrigatória antes de criar planos no SharePoint.\\\"}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Emissão do Relatório Final obrigatória antes de criar planos no SharePoint.\",\"sisso_resposta_json\":\"{\\\"ok\\\":false,\\\"error\\\":\\\"Emissão do Relatório Final obrigatória antes de criar planos no SharePoint.\\\"}\"}}}}"
     },
     {
       "node_id": "Bridge_ForEach_Cobranca",
@@ -406,7 +406,7 @@
       "connector_id": "shared_sharepointonline",
       "operation_id": "HttpRequest",
       "summary": "[ACTION] Bridge Enviar Email Cobranca (shared_sharepointonline::HttpRequest)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_sharepointonline\",\"connectionName\":\"shared_sharepointonline\",\"operationId\":\"HttpRequest\"},\"parameters\":{\"dataset\":\"https://contoso.sharepoint.com/teams/COMISSOPERMANENTEDEPREVENOACIDENTES\",\"parameters/method\":\"POST\",\"parameters/uri\":\"_api/SP.Utilities.Utility.SendEmail\",\"parameters/headers\":{\"Accept\":\"application/json;odata=verbose\",\"Content-Type\":\"application/json;odata=verbose\"},\"parameters/body\":\"{\\\\\\\"properties\\\\\\\":{\\\\\\\"__metadata\\\\\\\":{\\\\\\\"type\\\\\\\":\\\\\\\"SP.Utilities.EmailProperties\\\\\\\"},\\\\\\\"To\\\\\\\":{\\\\\\\"results\\\\\\\":[\\\\\\\"@{trim(string(items('Bridge_ForEach_Cobranca')?['responsavel_email']))}\\\\\\\"]},\\\\\\\"Subject\\\\\\\":\\\\\\\"SISSO [COBRANÇA DE PLANO DE AÇÃO] - @{coalesce(items('Bridge_ForEach_Cobranca')?['titulo'], 'Ação Corretiva')} (Prazo: @{coalesce(items('Bridge_ForEach_Cobranca')?['prazo'], 'S/ Prazo')})\\\\\\\",\\\\\\\"Body\\\\\\\":\\\\\\\"<div style='font-family:Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #dce7d5;border-radius:12px;overflow:hidden;background:#ffffff;'><div style='background:#004415;padding:20px;color:#ffffff;border-bottom:4px solid #fedc00;'><h2 style='margin:0;font-size:18px;'>Empresa Corporativa — SISSO</h2><p style='margin:4px 0 0;font-size:13px;opacity:0.9;'>Lembrete de Cobrança e Acompanhamento de Plano de Ação</p></div><div style='padding:24px;color:#0b2a14;'><p style='font-size:14px;margin-top:0;'>Prezado(a) <b>@{coalesce(items('Bridge_ForEach_Cobranca')?['responsavel_nome'], 'Responsável')}</b>,</p><p style='font-size:13px;color:#486151;'>Consta pendente sob sua responsabilidade a implementação da ação de bloqueio vinculada à investigação de acidente do SISSO:</p><table style='width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;'><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;width:30%;background:#f4f6f4;'>Ação / Título:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['titulo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Causa Raiz / FTA:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['codigo_causa']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Ação de Bloqueio:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['acao_bloqueio']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Prazo Limite:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;color:#dc2626;font-weight:bold;'>@{items('Bridge_ForEach_Cobranca')?['prazo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Status Atual:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['status']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Periodicidade:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['periodicidade_cobranca']}</td></tr></table><div style='margin-top:20px;text-align:center;'><a href='https://apps.powerapps.com/play/e/4a9ba077-4920-ea16-ae45-293f56eb85e3/app/81efa89b-dcd5-4b1f-990a-e91d358ab291?tenantId=809f94a6-0477-4390-b86e-eab14c5493a7' style='display:inline-block;padding:12px 24px;background:#268200;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;'>Acessar Planner SISSO no Power Apps</a></div><p style='margin-top:24px;font-size:11px;color:#758a7d;'>Mensagem automática gerada pelo Sistema SISSO de Investigação de Acidentes — Empresa Corporativa.</p></div></div>\\\\\\\"}}\\\"\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_sharepointonline\",\"connectionName\":\"shared_sharepointonline\",\"operationId\":\"HttpRequest\"},\"parameters\":{\"dataset\":\"https://contoso.sharepoint.com/teams/COMISSOPERMANENTEDEPREVENOACIDENTES\",\"parameters/method\":\"POST\",\"parameters/uri\":\"_api/SP.Utilities.Utility.SendEmail\",\"parameters/headers\":{\"Accept\":\"application/json;odata=verbose\",\"Content-Type\":\"application/json;odata=verbose\"},\"parameters/body\":\"{\\\\\\\"properties\\\\\\\":{\\\\\\\"__metadata\\\\\\\":{\\\\\\\"type\\\\\\\":\\\\\\\"SP.Utilities.EmailProperties\\\\\\\"},\\\\\\\"To\\\\\\\":{\\\\\\\"results\\\\\\\":[\\\\\\\"@{trim(string(items('Bridge_ForEach_Cobranca')?['responsavel_email']))}\\\\\\\"]},\\\\\\\"Subject\\\\\\\":\\\\\\\"SISSO [COBRANÇA DE PLANO DE AÇÃO] - @{coalesce(items('Bridge_ForEach_Cobranca')?['titulo'], 'Ação Corretiva')} (Prazo: @{coalesce(items('Bridge_ForEach_Cobranca')?['prazo'], 'S/ Prazo')})\\\\\\\",\\\\\\\"Body\\\\\\\":\\\\\\\"<div style='font-family:Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #dce7d5;border-radius:12px;overflow:hidden;background:#ffffff;'><div style='background:#004415;padding:20px;color:#ffffff;border-bottom:4px solid #fedc00;'><h2 style='margin:0;font-size:18px;'>Empresa Corporativa — SISSO</h2><p style='margin:4px 0 0;font-size:13px;opacity:0.9;'>Lembrete de Cobrança e Acompanhamento de Plano de Ação</p></div><div style='padding:24px;color:#0b2a14;'><p style='font-size:14px;margin-top:0;'>Prezado(a) <b>@{coalesce(items('Bridge_ForEach_Cobranca')?['responsavel_nome'], 'Responsável')}</b>,</p><p style='font-size:13px;color:#486151;'>Consta pendente sob sua responsabilidade a implementação da ação de bloqueio vinculada à investigação de acidente do SISSO:</p><table style='width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;'><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;width:30%;background:#f4f6f4;'>Ação / Título:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['titulo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Causa Raiz / FTA:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['codigo_causa']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Ação de Bloqueio:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['acao_bloqueio']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Prazo Limite:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;color:#dc2626;font-weight:bold;'>@{items('Bridge_ForEach_Cobranca')?['prazo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Status Atual:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['status']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Periodicidade:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['periodicidade_cobranca']}</td></tr></table><div style='margin-top:20px;text-align:center;'><a href='https://apps.powerapps.com/play/e/00000000-0000-0000-0000-000000000002/app/81efa89b-dcd5-4b1f-990a-e91d358ab291?tenantId=00000000-0000-0000-0000-000000000003' style='display:inline-block;padding:12px 24px;background:#268200;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;'>Acessar Planner SISSO no Power Apps</a></div><p style='margin-top:24px;font-size:11px;color:#758a7d;'>Mensagem automática gerada pelo Sistema SISSO de Investigação de Acidentes — Empresa Corporativa.</p></div></div>\\\\\\\"}}\\\"\"}}}"
     },
     {
       "node_id": "Bridge_Append_Cobranca",
@@ -426,7 +426,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Req Cobranca OK (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_ForEach_Cobranca\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(setProperty(json('{\\\"ok\\\":true}'), 'total_cobrancas', length(variables('varBridgeCreated'))), 'cobrancas', variables('varBridgeCreated')))}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Bridge_ForEach_Cobranca\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Concluido\",\"sisso_resposta_json\":\"@{string(setProperty(setProperty(json('{\\\"ok\\\":true}'), 'total_cobrancas', length(variables('varBridgeCreated'))), 'cobrancas', variables('varBridgeCreated')))}\"}}}}"
     },
     {
       "node_id": "Atualizar_Req_Op_Desconhecida",
@@ -436,7 +436,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Atualizar Req Op Desconhecida (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Operação SISSO desconhecida.\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Operação SISSO desconhecida.\"}}}}"
     },
     {
       "node_id": "Marcar_Erro_Falha_Bridge",
@@ -446,7 +446,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "UpdateOnlyRecordWithOrganization",
       "summary": "[ACTION] Marcar Erro Falha Bridge (shared_commondataserviceforapps::UpdateOnlyRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Switch_Operacao\":[\"Failed\",\"TimedOut\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Falha ao executar ponte Dataverse/SharePoint/IA.\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Switch_Operacao\":[\"Failed\",\"TimedOut\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"UpdateOnlyRecordWithOrganization\"},\"parameters\":{\"prefer\":\"return=representation\",\"If-Match\":\"*\",\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"recordId\":\"@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}\",\"item\":{\"sisso_status\":\"Erro\",\"sisso_mensagem_erro\":\"Falha ao executar ponte Dataverse/SharePoint/IA.\"}}}}"
     }
   ],
   "edges": [
@@ -834,7 +834,7 @@
             "operationId": "ListRecordsWithOrganization"
           },
           "parameters": {
-            "organization": "https://orgd15f46d4.crm2.dynamics.com",
+            "organization": "https://org-enterprise.crm.dynamics.com",
             "entityName": "sisso_requisicaos",
             "$filter": "sisso_status eq 'Pendente'",
             "$orderby": "createdon asc",
@@ -869,7 +869,7 @@
               "parameters": {
                 "prefer": "return=representation",
                 "If-Match": "*",
-                "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                "organization": "https://org-enterprise.crm.dynamics.com",
                 "entityName": "sisso_requisicaos",
                 "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                 "item": {
@@ -921,7 +921,7 @@
                         "operationId": "ListRecordsWithOrganization"
                       },
                       "parameters": {
-                        "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                        "organization": "https://org-enterprise.crm.dynamics.com",
                         "entityName": "sisso_acidentesps",
                         "$select": "sisso_acidentespid,sisso_sp_id",
                         "$top": 500
@@ -978,7 +978,7 @@
                               "parameters": {
                                 "prefer": "return=minimal",
                                 "If-Match": "*",
-                                "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                                "organization": "https://org-enterprise.crm.dynamics.com",
                                 "entityName": "sisso_acidentesps",
                                 "recordId": "@{first(body('Filtrar_Acidente_Existente'))?['sisso_acidentespid']}",
                                 "item": "@outputs('Compor_Item_Espelho_DV')"
@@ -1004,7 +1004,7 @@
                                 },
                                 "parameters": {
                                   "prefer": "return=minimal",
-                                  "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                                  "organization": "https://org-enterprise.crm.dynamics.com",
                                   "entityName": "sisso_acidentesps",
                                   "item": "@outputs('Compor_Item_Espelho_DV')"
                                 }
@@ -1054,7 +1054,7 @@
                       "parameters": {
                         "prefer": "return=representation",
                         "If-Match": "*",
-                        "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                        "organization": "https://org-enterprise.crm.dynamics.com",
                         "entityName": "sisso_requisicaos",
                         "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                         "item": {
@@ -1112,7 +1112,7 @@
                       "parameters": {
                         "prefer": "return=representation",
                         "If-Match": "*",
-                        "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                        "organization": "https://org-enterprise.crm.dynamics.com",
                         "entityName": "sisso_requisicaos",
                         "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                         "item": {
@@ -1404,7 +1404,7 @@
                           "parameters": {
                             "prefer": "return=representation",
                             "If-Match": "*",
-                            "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                            "organization": "https://org-enterprise.crm.dynamics.com",
                             "entityName": "sisso_requisicaos",
                             "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                             "item": {
@@ -1430,7 +1430,7 @@
                             "parameters": {
                               "prefer": "return=representation",
                               "If-Match": "*",
-                              "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                              "organization": "https://org-enterprise.crm.dynamics.com",
                               "entityName": "sisso_requisicaos",
                               "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                               "item": {
@@ -1482,7 +1482,7 @@
                                   "Accept": "application/json;odata=verbose",
                                   "Content-Type": "application/json;odata=verbose"
                                 },
-                                "parameters/body": "{\\\"properties\\\":{\\\"__metadata\\\":{\\\"type\\\":\\\"SP.Utilities.EmailProperties\\\"},\\\"To\\\":{\\\"results\\\":[\\\"@{trim(string(items('Bridge_ForEach_Cobranca')?['responsavel_email']))}\\\"]},\\\"Subject\\\":\\\"SISSO [COBRANÇA DE PLANO DE AÇÃO] - @{coalesce(items('Bridge_ForEach_Cobranca')?['titulo'], 'Ação Corretiva')} (Prazo: @{coalesce(items('Bridge_ForEach_Cobranca')?['prazo'], 'S/ Prazo')})\\\",\\\"Body\\\":\\\"<div style='font-family:Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #dce7d5;border-radius:12px;overflow:hidden;background:#ffffff;'><div style='background:#004415;padding:20px;color:#ffffff;border-bottom:4px solid #fedc00;'><h2 style='margin:0;font-size:18px;'>Empresa Corporativa — SISSO</h2><p style='margin:4px 0 0;font-size:13px;opacity:0.9;'>Lembrete de Cobrança e Acompanhamento de Plano de Ação</p></div><div style='padding:24px;color:#0b2a14;'><p style='font-size:14px;margin-top:0;'>Prezado(a) <b>@{coalesce(items('Bridge_ForEach_Cobranca')?['responsavel_nome'], 'Responsável')}</b>,</p><p style='font-size:13px;color:#486151;'>Consta pendente sob sua responsabilidade a implementação da ação de bloqueio vinculada à investigação de acidente do SISSO:</p><table style='width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;'><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;width:30%;background:#f4f6f4;'>Ação / Título:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['titulo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Causa Raiz / FTA:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['codigo_causa']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Ação de Bloqueio:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['acao_bloqueio']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Prazo Limite:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;color:#dc2626;font-weight:bold;'>@{items('Bridge_ForEach_Cobranca')?['prazo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Status Atual:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['status']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Periodicidade:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['periodicidade_cobranca']}</td></tr></table><div style='margin-top:20px;text-align:center;'><a href='https://apps.powerapps.com/play/e/4a9ba077-4920-ea16-ae45-293f56eb85e3/app/81efa89b-dcd5-4b1f-990a-e91d358ab291?tenantId=809f94a6-0477-4390-b86e-eab14c5493a7' style='display:inline-block;padding:12px 24px;background:#268200;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;'>Acessar Planner SISSO no Power Apps</a></div><p style='margin-top:24px;font-size:11px;color:#758a7d;'>Mensagem automática gerada pelo Sistema SISSO de Investigação de Acidentes — Empresa Corporativa.</p></div></div>\\\"}}\""
+                                "parameters/body": "{\\\"properties\\\":{\\\"__metadata\\\":{\\\"type\\\":\\\"SP.Utilities.EmailProperties\\\"},\\\"To\\\":{\\\"results\\\":[\\\"@{trim(string(items('Bridge_ForEach_Cobranca')?['responsavel_email']))}\\\"]},\\\"Subject\\\":\\\"SISSO [COBRANÇA DE PLANO DE AÇÃO] - @{coalesce(items('Bridge_ForEach_Cobranca')?['titulo'], 'Ação Corretiva')} (Prazo: @{coalesce(items('Bridge_ForEach_Cobranca')?['prazo'], 'S/ Prazo')})\\\",\\\"Body\\\":\\\"<div style='font-family:Arial,sans-serif;max-width:650px;margin:0 auto;border:1px solid #dce7d5;border-radius:12px;overflow:hidden;background:#ffffff;'><div style='background:#004415;padding:20px;color:#ffffff;border-bottom:4px solid #fedc00;'><h2 style='margin:0;font-size:18px;'>Empresa Corporativa — SISSO</h2><p style='margin:4px 0 0;font-size:13px;opacity:0.9;'>Lembrete de Cobrança e Acompanhamento de Plano de Ação</p></div><div style='padding:24px;color:#0b2a14;'><p style='font-size:14px;margin-top:0;'>Prezado(a) <b>@{coalesce(items('Bridge_ForEach_Cobranca')?['responsavel_nome'], 'Responsável')}</b>,</p><p style='font-size:13px;color:#486151;'>Consta pendente sob sua responsabilidade a implementação da ação de bloqueio vinculada à investigação de acidente do SISSO:</p><table style='width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;'><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;width:30%;background:#f4f6f4;'>Ação / Título:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['titulo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Causa Raiz / FTA:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['codigo_causa']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Ação de Bloqueio:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['acao_bloqueio']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Prazo Limite:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;color:#dc2626;font-weight:bold;'>@{items('Bridge_ForEach_Cobranca')?['prazo']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Status Atual:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['status']}</td></tr><tr><td style='padding:8px;border-bottom:1px solid #e6ece7;font-weight:bold;background:#f4f6f4;'>Periodicidade:</td><td style='padding:8px;border-bottom:1px solid #e6ece7;'>@{items('Bridge_ForEach_Cobranca')?['periodicidade_cobranca']}</td></tr></table><div style='margin-top:20px;text-align:center;'><a href='https://apps.powerapps.com/play/e/00000000-0000-0000-0000-000000000002/app/81efa89b-dcd5-4b1f-990a-e91d358ab291?tenantId=00000000-0000-0000-0000-000000000003' style='display:inline-block;padding:12px 24px;background:#268200;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:13px;'>Acessar Planner SISSO no Power Apps</a></div><p style='margin-top:24px;font-size:11px;color:#758a7d;'>Mensagem automática gerada pelo Sistema SISSO de Investigação de Acidentes — Empresa Corporativa.</p></div></div>\\\"}}\""
                               }
                             }
                           },
@@ -1549,7 +1549,7 @@
                       "parameters": {
                         "prefer": "return=representation",
                         "If-Match": "*",
-                        "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                        "organization": "https://org-enterprise.crm.dynamics.com",
                         "entityName": "sisso_requisicaos",
                         "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                         "item": {
@@ -1576,7 +1576,7 @@
                     "parameters": {
                       "prefer": "return=representation",
                       "If-Match": "*",
-                      "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                      "organization": "https://org-enterprise.crm.dynamics.com",
                       "entityName": "sisso_requisicaos",
                       "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                       "item": {
@@ -1608,7 +1608,7 @@
               "parameters": {
                 "prefer": "return=representation",
                 "If-Match": "*",
-                "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                "organization": "https://org-enterprise.crm.dynamics.com",
                 "entityName": "sisso_requisicaos",
                 "recordId": "@{items('ForEach_Requisicao_Pendente')?['sisso_requisicaoid']}",
                 "item": {

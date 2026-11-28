@@ -174,7 +174,7 @@ Você pode abrir e testar visualmente todas as etapas da jornada do usuário dir
 .\azflow-cli-win-x64.exe skill locate build-flow
 .\azflow-cli-win-x64.exe skill execute build-flow
 .\azflow-cli-win-x64.exe blocks
-.\azflow-cli-win-x64.exe lgpd-redact "Cliente CPF 123.456.789-00 email teste@empresa.com.br"
+.\azflow-cli-win-x64.exe lgpd-redact "Cliente CPF 123.456.789-00 email notificacoes@empresa.com.br"
 ```
 
 ### 2. Executando via Node.js / Bun e Rodando a Suíte de Testes (Vitest)

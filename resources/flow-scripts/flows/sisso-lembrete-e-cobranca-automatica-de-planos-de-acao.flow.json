@@ -1,6 +1,6 @@
 {
   "flow_id": "e74fd76b-bfd4-84f6-a0d6-777e43ac38de",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "sisso-lembrete-e-cobranca-automatica-de-planos-de-acao",
   "display_name": "SISSO - Lembrete e Cobranca Automatica de Planos de Acao",
   "state": "Started",
@@ -34,7 +34,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "ListRecordsWithOrganization",
       "summary": "[ACTION] Listar Planos Cobranca Ativa (shared_commondataserviceforapps::ListRecordsWithOrganization) | Dataverse Entity: sisso_planoacaos | OData Filter: sisso_cobranca_ativa eq true",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_planoacaos\",\"$filter\":\"sisso_cobranca_ativa eq true\",\"$select\":\"sisso_planoacaoid,sisso_nr_acao,sisso_titulo,sisso_codigo_causa,sisso_acao_bloqueio,sisso_tipo_acao_bloqueio,sisso_responsavel_nome,sisso_responsavel_email,sisso_prazo,sisso_cobranca_frequencia,sisso_cobranca_ativa,sisso_status_sp,statuscode,statecode\",\"$top\":200}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"ListRecordsWithOrganization\"},\"parameters\":{\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_planoacaos\",\"$filter\":\"sisso_cobranca_ativa eq true\",\"$select\":\"sisso_planoacaoid,sisso_nr_acao,sisso_titulo,sisso_codigo_causa,sisso_acao_bloqueio,sisso_tipo_acao_bloqueio,sisso_responsavel_nome,sisso_responsavel_email,sisso_prazo,sisso_cobranca_frequencia,sisso_cobranca_ativa,sisso_status_sp,statuscode,statecode\",\"$top\":200}}}"
     },
     {
       "node_id": "Filtrar_Planos_Nao_Concluidos",
@@ -74,7 +74,7 @@
       "connector_id": "shared_commondataserviceforapps",
       "operation_id": "CreateRecordWithOrganization",
       "summary": "[ACTION] Criar Requisicao Cobranca Dataverse (shared_commondataserviceforapps::CreateRecordWithOrganization) | Dataverse Entity: sisso_requisicaos",
-      "wdl_fragment_json": "{\"runAfter\":{\"Select_Formatar_Planos_Cobranca\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"CreateRecordWithOrganization\"},\"parameters\":{\"organization\":\"https://orgd15f46d4.crm2.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"item\":{\"sisso_codigo\":\"@{concat('COBRANCA-', utcNow('yyyyMMdd-HHmmss'))}\",\"sisso_operacao\":\"COBRAR_EMAILS\",\"sisso_status\":\"Pendente\",\"sisso_solicitante_email\":\"sisso.automacao@empresa.com.br\",\"sisso_payload_json\":\"@{string(setProperty(setProperty(setProperty(json('{}'), 'operacao', 'COBRAR_EMAILS'), 'total_acoes_cobradas', length(body('Select_Formatar_Planos_Cobranca'))), 'planos', body('Select_Formatar_Planos_Cobranca')))}\"}}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Select_Formatar_Planos_Cobranca\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps\",\"connectionName\":\"shared_commondataserviceforapps\",\"operationId\":\"CreateRecordWithOrganization\"},\"parameters\":{\"organization\":\"https://org-enterprise.crm.dynamics.com\",\"entityName\":\"sisso_requisicaos\",\"item\":{\"sisso_codigo\":\"@{concat('COBRANCA-', utcNow('yyyyMMdd-HHmmss'))}\",\"sisso_operacao\":\"COBRAR_EMAILS\",\"sisso_status\":\"Pendente\",\"sisso_solicitante_email\":\"notificacoes@empresa.com.br\",\"sisso_payload_json\":\"@{string(setProperty(setProperty(setProperty(json('{}'), 'operacao', 'COBRAR_EMAILS'), 'total_acoes_cobradas', length(body('Select_Formatar_Planos_Cobranca'))), 'planos', body('Select_Formatar_Planos_Cobranca')))}\"}}}}"
     }
   ],
   "edges": [
@@ -171,7 +171,7 @@
             "operationId": "ListRecordsWithOrganization"
           },
           "parameters": {
-            "organization": "https://orgd15f46d4.crm2.dynamics.com",
+            "organization": "https://org-enterprise.crm.dynamics.com",
             "entityName": "sisso_planoacaos",
             "$filter": "sisso_cobranca_ativa eq true",
             "$select": "sisso_planoacaoid,sisso_nr_acao,sisso_titulo,sisso_codigo_causa,sisso_acao_bloqueio,sisso_tipo_acao_bloqueio,sisso_responsavel_nome,sisso_responsavel_email,sisso_prazo,sisso_cobranca_frequencia,sisso_cobranca_ativa,sisso_status_sp,statuscode,statecode",
@@ -227,13 +227,13 @@
                 "operationId": "CreateRecordWithOrganization"
               },
               "parameters": {
-                "organization": "https://orgd15f46d4.crm2.dynamics.com",
+                "organization": "https://org-enterprise.crm.dynamics.com",
                 "entityName": "sisso_requisicaos",
                 "item": {
                   "sisso_codigo": "@{concat('COBRANCA-', utcNow('yyyyMMdd-HHmmss'))}",
                   "sisso_operacao": "COBRAR_EMAILS",
                   "sisso_status": "Pendente",
-                  "sisso_solicitante_email": "sisso.automacao@empresa.com.br",
+                  "sisso_solicitante_email": "notificacoes@empresa.com.br",
                   "sisso_payload_json": "@{string(setProperty(setProperty(setProperty(json('{}'), 'operacao', 'COBRAR_EMAILS'), 'total_acoes_cobradas', length(body('Select_Formatar_Planos_Cobranca'))), 'planos', body('Select_Formatar_Planos_Cobranca')))}"
                 }
               }

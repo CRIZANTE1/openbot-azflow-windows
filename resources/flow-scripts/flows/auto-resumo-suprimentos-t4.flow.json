@@ -1,6 +1,6 @@
 {
   "flow_id": "ade85f04-b35c-a45a-fd52-c6484cc14bfa",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "auto-resumo-suprimentos-t4",
   "display_name": "auto_resumo_suprimentos_t4",
   "state": "Stopped",
@@ -355,7 +355,7 @@
       "connector_id": "shared_teams",
       "operation_id": "PostCardToConversation",
       "summary": "[ACTION] Enviar Card Gabriela (shared_teams::PostCardToConversation)",
-      "wdl_fragment_json": "{\"runAfter\":{\"Compor_Card_Final\":[\"Succeeded\"]},\"metadata\":{\"description\":\"Entrega o Adaptive Card no chat 1:1 privado de Gabriela Coelho com o bot do Power Automate\"},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"gabrielagcoelho@empresa.com.br\",\"body/messageBody\":\"@{string(outputs('Compor_Card_Final'))}\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostCardToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Compor_Card_Final\":[\"Succeeded\"]},\"metadata\":{\"description\":\"Entrega o Adaptive Card no chat 1:1 privado de Gabriela Coelho com o bot do Power Automate\"},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"notificacoes@empresa.com.br\",\"body/messageBody\":\"@{string(outputs('Compor_Card_Final'))}\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostCardToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
     },
     {
       "node_id": "Enviar_Aviso_Sem_Mensagens",
@@ -365,7 +365,7 @@
       "connector_id": "shared_teams",
       "operation_id": "PostMessageToConversation",
       "summary": "[ACTION] Enviar Aviso Sem Mensagens (shared_teams::PostMessageToConversation)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"gabrielagcoelho@empresa.com.br\",\"body/messageBody\":\"<div>ℹ️ <b>Resumo Suprimentos - T4:</b> Não foram encontradas novas mensagens operacionais nos grupos da seção <b>Suprimentos - T4</b> no período recente.</div>\",\"body/isAlert\":false},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostMessageToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"notificacoes@empresa.com.br\",\"body/messageBody\":\"<div>ℹ️ <b>Resumo Suprimentos - T4:</b> Não foram encontradas novas mensagens operacionais nos grupos da seção <b>Suprimentos - T4</b> no período recente.</div>\",\"body/isAlert\":false},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostMessageToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
     },
     {
       "node_id": "Enviar_Aviso_Secao_Nao_Encontrada",
@@ -375,7 +375,7 @@
       "connector_id": "shared_teams",
       "operation_id": "PostMessageToConversation",
       "summary": "[ACTION] Enviar Aviso Secao Nao Encontrada (shared_teams::PostMessageToConversation)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"gabrielagcoelho@empresa.com.br\",\"body/messageBody\":\"<div>⚠️ <b>Resumo Suprimentos - T4:</b> Não foi possível localizar a seção <b>Suprimentos - T4</b> no seu Microsoft Teams.<br/>Por favor, verifique se a pasta/seção existe exatamente com esse nome na barra lateral do seu Teams e se a conexão do fluxo está associada à sua conta.</div>\",\"body/isAlert\":true},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostMessageToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"notificacoes@empresa.com.br\",\"body/messageBody\":\"<div>⚠️ <b>Resumo Suprimentos - T4:</b> Não foi possível localizar a seção <b>Suprimentos - T4</b> no seu Microsoft Teams.<br/>Por favor, verifique se a pasta/seção existe exatamente com esse nome na barra lateral do seu Teams e se a conexão do fluxo está associada à sua conta.</div>\",\"body/isAlert\":true},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"operationId\":\"PostMessageToConversation\",\"connectionName\":\"shared_teams-1\"}}}"
     }
   ],
   "edges": [
@@ -1299,7 +1299,7 @@
                   "parameters": {
                     "poster": "Flow bot",
                     "location": "Chat with Flow bot",
-                    "body/recipient": "gabrielagcoelho@empresa.com.br",
+                    "body/recipient": "notificacoes@empresa.com.br",
                     "body/messageBody": "@{string(outputs('Compor_Card_Final'))}"
                   },
                   "host": {
@@ -1324,7 +1324,7 @@
                     "parameters": {
                       "poster": "Flow bot",
                       "location": "Chat with Flow bot",
-                      "body/recipient": "gabrielagcoelho@empresa.com.br",
+                      "body/recipient": "notificacoes@empresa.com.br",
                       "body/messageBody": "<div>ℹ️ <b>Resumo Suprimentos - T4:</b> Não foram encontradas novas mensagens operacionais nos grupos da seção <b>Suprimentos - T4</b> no período recente.</div>",
                       "body/isAlert": false
                     },
@@ -1360,7 +1360,7 @@
                 "parameters": {
                   "poster": "Flow bot",
                   "location": "Chat with Flow bot",
-                  "body/recipient": "gabrielagcoelho@empresa.com.br",
+                  "body/recipient": "notificacoes@empresa.com.br",
                   "body/messageBody": "<div>⚠️ <b>Resumo Suprimentos - T4:</b> Não foi possível localizar a seção <b>Suprimentos - T4</b> no seu Microsoft Teams.<br/>Por favor, verifique se a pasta/seção existe exatamente com esse nome na barra lateral do seu Teams e se a conexão do fluxo está associada à sua conta.</div>",
                   "body/isAlert": true
                 },

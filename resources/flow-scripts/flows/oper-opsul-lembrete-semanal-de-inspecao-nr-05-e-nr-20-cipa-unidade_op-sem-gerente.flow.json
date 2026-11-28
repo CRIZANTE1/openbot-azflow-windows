@@ -1,6 +1,6 @@
 {
   "flow_id": "f53f3929-223e-3b5a-baae-f03eb9d684c0",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "oper-opsul-lembrete-semanal-de-inspecao-nr-05-e-nr-20-cipa-UNIDADE_OP-sem-gerente",
   "display_name": "OPER_OPSUL - Lembrete Semanal de Inspeção NR-05 e NR-20 (CIPA UNIDADE_OP - Sem Gerente)",
   "state": "Started",
@@ -35,7 +35,7 @@
       "connector_id": "builtin_compose",
       "operation_id": "Compose",
       "summary": "[ACTION] Compor Grupo CIPA UNIDADE_OP (builtin_compose::Compose)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":[{\"Nome\":\"Márcio Henrique Serradilho\",\"Email\":\"marciohs@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Gustavo Vinicius Ribeiro Fernandes\",\"Email\":\"gustavovi@empresa.com.br\",\"Cargo\":\"Gerente\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Bruno Alves dos Santos\",\"Email\":\"bdossantos@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Cristian Ferreira Carlos\",\"Email\":\"cristiancarlos@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Sergio da Silva Rodrigues Peris\",\"Email\":\"sergioperis@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Shawanne Gadelha de Faria\",\"Email\":\"shawannefaria@empresa.com.br\",\"Cargo\":\"Empregada\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Alan Lima Freitas\",\"Email\":\"alanfreitas@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Kaique Bezerra Guimarães Imamura\",\"Email\":\"kaiqueimamura@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"}]}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":[{\"Nome\":\"Márcio Henrique Serradilho\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Gustavo Vinicius Ribeiro Fernandes\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Gerente\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Bruno Alves dos Santos\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Cristian Ferreira Carlos\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Sergio da Silva Rodrigues Peris\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Shawanne Gadelha de Faria\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregada\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Alan Lima Freitas\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"},{\"Nome\":\"Kaique Bezerra Guimarães Imamura\",\"Email\":\"notificacoes@empresa.com.br\",\"Cargo\":\"Empregado\",\"Base\":\"UNIDADE_OP\"}]}"
     },
     {
       "node_id": "Filtrar_Integrantes_Exceto_Gerente",
@@ -45,7 +45,7 @@
       "connector_id": "builtin_query",
       "operation_id": "Query",
       "summary": "[ACTION] Filtrar Integrantes Exceto Gerente (builtin_query::Query)",
-      "wdl_fragment_json": "{\"runAfter\":{\"Compor_Grupo_CIPA_unidade_op\":[\"Succeeded\"]},\"type\":\"Query\",\"inputs\":{\"from\":\"@outputs('Compor_Grupo_CIPA_unidade_op')\",\"where\":\"@and(not(contains(toLower(coalesce(item()?['Cargo'], '')), 'gerente')), not(equals(toLower(coalesce(item()?['Email'], '')), 'gustavovi@empresa.com.br')))\"}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Compor_Grupo_CIPA_unidade_op\":[\"Succeeded\"]},\"type\":\"Query\",\"inputs\":{\"from\":\"@outputs('Compor_Grupo_CIPA_unidade_op')\",\"where\":\"@and(not(contains(toLower(coalesce(item()?['Cargo'], '')), 'gerente')), not(equals(toLower(coalesce(item()?['Email'], '')), 'notificacoes@empresa.com.br')))\"}}"
     },
     {
       "node_id": "Invocar_Agente_Dica_Semanal_NR20",
@@ -85,7 +85,7 @@
       "connector_id": "shared_teams",
       "operation_id": "PostCardToConversation",
       "summary": "[ACTION] Enviar Lembrete Semanal Teams Cipeiro (shared_teams::PostCardToConversation)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"connectionName\":\"shared_teams\",\"operationId\":\"PostCardToConversation\"},\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"@concat(items('Para_Cada_Cipeiro_Sem_Gerente')?['Email'], ';')\",\"body/messageBody\":\"{\\\"$schema\\\": \\\"http://adaptivecards.io/schemas/adaptive-card.json\\\", \\\"type\\\": \\\"AdaptiveCard\\\", \\\"version\\\": \\\"1.4\\\", \\\"body\\\": [{\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"🛡️ LEMBRETE SEMANAL CIPA UNIDADE_OP — Inspeção SSMA (NR-05 / NR-20)\\\", \\\"weight\\\": \\\"Bolder\\\", \\\"size\\\": \\\"Medium\\\", \\\"color\\\": \\\"Accent\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"Olá **@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']}**! Este é o seu lembrete semanal como integrante da **CIPA UNIDADE_OP** para realizar a inspeção de segurança, saúde e meio ambiente (**NR-05 / NR-20**) da sua área operacional (**1 Área por Vez**, com itens pré-selecionados no Conforme).\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"FactSet\\\", \\\"facts\\\": [{\\\"title\\\": \\\"Grupo CIPA:\\\", \\\"value\\\": \\\"CIPA UNIDADE_OP (CIPAunidade_op@empresa.com.br)\\\"}, {\\\"title\\\": \\\"Integrante:\\\", \\\"value\\\": \\\"@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']} (@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Email']})\\\"}, {\\\"title\\\": \\\"Modo do Checklist:\\\", \\\"value\\\": \\\"Registro Individual (1 Área por Vez dentre as 15 Áreas)\\\"}, {\\\"title\\\": \\\"Destino dos Planos:\\\", \\\"value\\\": \\\"Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20\\\"}]}, {\\\"type\\\": \\\"Container\\\", \\\"style\\\": \\\"emphasis\\\", \\\"items\\\": [{\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"🤖 **Foco Técnico da Semana (Agente IA NR-05/NR-20):**\\\", \\\"weight\\\": \\\"Bolder\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"@{outputs('Sanitizar_Dica_Semanal_IA')}\\\", \\\"wrap\\\": true}]}], \\\"actions\\\": [{\\\"type\\\": \\\"Action.OpenUrl\\\", \\\"title\\\": \\\"🚀 Abrir Checklist NR-05/NR-20 (1 Área por Vez)\\\", \\\"url\\\": \\\"https://org3359db9c.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_app.html\\\"}, {\\\"type\\\": \\\"Action.OpenUrl\\\", \\\"title\\\": \\\"📋 Ver Bucket PLANO DE AÇÃO NR 20 no Planner CIPA\\\", \\\"url\\\": \\\"https://tasks.office.com/Enterprisedistribuidora.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\\\"}]}\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_teams\",\"connectionName\":\"shared_teams\",\"operationId\":\"PostCardToConversation\"},\"parameters\":{\"poster\":\"Flow bot\",\"location\":\"Chat with Flow bot\",\"body/recipient\":\"@concat(items('Para_Cada_Cipeiro_Sem_Gerente')?['Email'], ';')\",\"body/messageBody\":\"{\\\"$schema\\\": \\\"http://adaptivecards.io/schemas/adaptive-card.json\\\", \\\"type\\\": \\\"AdaptiveCard\\\", \\\"version\\\": \\\"1.4\\\", \\\"body\\\": [{\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"🛡️ LEMBRETE SEMANAL CIPA UNIDADE_OP — Inspeção SSMA (NR-05 / NR-20)\\\", \\\"weight\\\": \\\"Bolder\\\", \\\"size\\\": \\\"Medium\\\", \\\"color\\\": \\\"Accent\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"Olá **@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']}**! Este é o seu lembrete semanal como integrante da **CIPA UNIDADE_OP** para realizar a inspeção de segurança, saúde e meio ambiente (**NR-05 / NR-20**) da sua área operacional (**1 Área por Vez**, com itens pré-selecionados no Conforme).\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"FactSet\\\", \\\"facts\\\": [{\\\"title\\\": \\\"Grupo CIPA:\\\", \\\"value\\\": \\\"CIPA UNIDADE_OP (notificacoes@empresa.com.br)\\\"}, {\\\"title\\\": \\\"Integrante:\\\", \\\"value\\\": \\\"@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']} (@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Email']})\\\"}, {\\\"title\\\": \\\"Modo do Checklist:\\\", \\\"value\\\": \\\"Registro Individual (1 Área por Vez dentre as 15 Áreas)\\\"}, {\\\"title\\\": \\\"Destino dos Planos:\\\", \\\"value\\\": \\\"Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20\\\"}]}, {\\\"type\\\": \\\"Container\\\", \\\"style\\\": \\\"emphasis\\\", \\\"items\\\": [{\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"🤖 **Foco Técnico da Semana (Agente IA NR-05/NR-20):**\\\", \\\"weight\\\": \\\"Bolder\\\", \\\"wrap\\\": true}, {\\\"type\\\": \\\"TextBlock\\\", \\\"text\\\": \\\"@{outputs('Sanitizar_Dica_Semanal_IA')}\\\", \\\"wrap\\\": true}]}], \\\"actions\\\": [{\\\"type\\\": \\\"Action.OpenUrl\\\", \\\"title\\\": \\\"🚀 Abrir Checklist NR-05/NR-20 (1 Área por Vez)\\\", \\\"url\\\": \\\"https://org-enterprise.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_app.html\\\"}, {\\\"type\\\": \\\"Action.OpenUrl\\\", \\\"title\\\": \\\"📋 Ver Bucket PLANO DE AÇÃO NR 20 no Planner CIPA\\\", \\\"url\\\": \\\"https://tasks.office.com/contoso.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\\\"}]}\"}}}"
     }
   ],
   "edges": [
@@ -199,49 +199,49 @@
         "inputs": [
           {
             "Nome": "Márcio Henrique Serradilho",
-            "Email": "marciohs@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Gustavo Vinicius Ribeiro Fernandes",
-            "Email": "gustavovi@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Gerente",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Bruno Alves dos Santos",
-            "Email": "bdossantos@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Cristian Ferreira Carlos",
-            "Email": "cristiancarlos@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Sergio da Silva Rodrigues Peris",
-            "Email": "sergioperis@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Shawanne Gadelha de Faria",
-            "Email": "shawannefaria@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregada",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Alan Lima Freitas",
-            "Email": "alanfreitas@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           },
           {
             "Nome": "Kaique Bezerra Guimarães Imamura",
-            "Email": "kaiqueimamura@empresa.com.br",
+            "Email": "notificacoes@empresa.com.br",
             "Cargo": "Empregado",
             "Base": "UNIDADE_OP"
           }
@@ -256,7 +256,7 @@
         "type": "Query",
         "inputs": {
           "from": "@outputs('Compor_Grupo_CIPA_unidade_op')",
-          "where": "@and(not(contains(toLower(coalesce(item()?['Cargo'], '')), 'gerente')), not(equals(toLower(coalesce(item()?['Email'], '')), 'gustavovi@empresa.com.br')))"
+          "where": "@and(not(contains(toLower(coalesce(item()?['Cargo'], '')), 'gerente')), not(equals(toLower(coalesce(item()?['Email'], '')), 'notificacoes@empresa.com.br')))"
         }
       },
       "Invocar_Agente_Dica_Semanal_NR20": {
@@ -305,7 +305,7 @@
                 "poster": "Flow bot",
                 "location": "Chat with Flow bot",
                 "body/recipient": "@concat(items('Para_Cada_Cipeiro_Sem_Gerente')?['Email'], ';')",
-                "body/messageBody": "{\"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\", \"type\": \"AdaptiveCard\", \"version\": \"1.4\", \"body\": [{\"type\": \"TextBlock\", \"text\": \"🛡️ LEMBRETE SEMANAL CIPA UNIDADE_OP — Inspeção SSMA (NR-05 / NR-20)\", \"weight\": \"Bolder\", \"size\": \"Medium\", \"color\": \"Accent\", \"wrap\": true}, {\"type\": \"TextBlock\", \"text\": \"Olá **@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']}**! Este é o seu lembrete semanal como integrante da **CIPA UNIDADE_OP** para realizar a inspeção de segurança, saúde e meio ambiente (**NR-05 / NR-20**) da sua área operacional (**1 Área por Vez**, com itens pré-selecionados no Conforme).\", \"wrap\": true}, {\"type\": \"FactSet\", \"facts\": [{\"title\": \"Grupo CIPA:\", \"value\": \"CIPA UNIDADE_OP (CIPAunidade_op@empresa.com.br)\"}, {\"title\": \"Integrante:\", \"value\": \"@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']} (@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Email']})\"}, {\"title\": \"Modo do Checklist:\", \"value\": \"Registro Individual (1 Área por Vez dentre as 15 Áreas)\"}, {\"title\": \"Destino dos Planos:\", \"value\": \"Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20\"}]}, {\"type\": \"Container\", \"style\": \"emphasis\", \"items\": [{\"type\": \"TextBlock\", \"text\": \"🤖 **Foco Técnico da Semana (Agente IA NR-05/NR-20):**\", \"weight\": \"Bolder\", \"wrap\": true}, {\"type\": \"TextBlock\", \"text\": \"@{outputs('Sanitizar_Dica_Semanal_IA')}\", \"wrap\": true}]}], \"actions\": [{\"type\": \"Action.OpenUrl\", \"title\": \"🚀 Abrir Checklist NR-05/NR-20 (1 Área por Vez)\", \"url\": \"https://org3359db9c.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_app.html\"}, {\"type\": \"Action.OpenUrl\", \"title\": \"📋 Ver Bucket PLANO DE AÇÃO NR 20 no Planner CIPA\", \"url\": \"https://tasks.office.com/Enterprisedistribuidora.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\"}]}"
+                "body/messageBody": "{\"$schema\": \"http://adaptivecards.io/schemas/adaptive-card.json\", \"type\": \"AdaptiveCard\", \"version\": \"1.4\", \"body\": [{\"type\": \"TextBlock\", \"text\": \"🛡️ LEMBRETE SEMANAL CIPA UNIDADE_OP — Inspeção SSMA (NR-05 / NR-20)\", \"weight\": \"Bolder\", \"size\": \"Medium\", \"color\": \"Accent\", \"wrap\": true}, {\"type\": \"TextBlock\", \"text\": \"Olá **@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']}**! Este é o seu lembrete semanal como integrante da **CIPA UNIDADE_OP** para realizar a inspeção de segurança, saúde e meio ambiente (**NR-05 / NR-20**) da sua área operacional (**1 Área por Vez**, com itens pré-selecionados no Conforme).\", \"wrap\": true}, {\"type\": \"FactSet\", \"facts\": [{\"title\": \"Grupo CIPA:\", \"value\": \"CIPA UNIDADE_OP (notificacoes@empresa.com.br)\"}, {\"title\": \"Integrante:\", \"value\": \"@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Nome']} (@{items('Para_Cada_Cipeiro_Sem_Gerente')?['Email']})\"}, {\"title\": \"Modo do Checklist:\", \"value\": \"Registro Individual (1 Área por Vez dentre as 15 Áreas)\"}, {\"title\": \"Destino dos Planos:\", \"value\": \"Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20\"}]}, {\"type\": \"Container\", \"style\": \"emphasis\", \"items\": [{\"type\": \"TextBlock\", \"text\": \"🤖 **Foco Técnico da Semana (Agente IA NR-05/NR-20):**\", \"weight\": \"Bolder\", \"wrap\": true}, {\"type\": \"TextBlock\", \"text\": \"@{outputs('Sanitizar_Dica_Semanal_IA')}\", \"wrap\": true}]}], \"actions\": [{\"type\": \"Action.OpenUrl\", \"title\": \"🚀 Abrir Checklist NR-05/NR-20 (1 Área por Vez)\", \"url\": \"https://org-enterprise.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_app.html\"}, {\"type\": \"Action.OpenUrl\", \"title\": \"📋 Ver Bucket PLANO DE AÇÃO NR 20 no Planner CIPA\", \"url\": \"https://tasks.office.com/contoso.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\"}]}"
               }
             }
           }

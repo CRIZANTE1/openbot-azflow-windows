@@ -1,6 +1,6 @@
 {
   "flow_id": "54632ab4-ba27-551a-6d7b-d5de14b110f3",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "sst-empilhadeira-04-relatorio-semanal-executivo-de-checklists-e-itens-criticos-UNIDADE_OP",
   "display_name": "SST - Empilhadeira - 04 - Relatório Semanal Executivo de Checklists e Itens Críticos - UNIDADE_OP",
   "state": "Started",
@@ -35,7 +35,7 @@
       "connector_id": "builtin_compose",
       "operation_id": "Compose",
       "summary": "[ACTION] Compor Config Relatorio (builtin_compose::Compose)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"DestinatarioPrincipal\":\"cristiancarlos@empresa.com.br\",\"SiteSharePoint\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"ListaChecklistGuid\":\"32e2e372-46e5-4251-ad93-6fdf7622c5ac\",\"ListaPlanosGuid\":\"2a6d3ac7-1942-42bc-bc1d-6a073e93d628\",\"DiasJanela\":7,\"UrlListaChecklists\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"UrlListaPlanos\":\"https://apps.powerapps.com/play/e/4a9ba077-4920-ea16-ae45-293f56eb85e3/app/4b8caf32-1836-407b-a7f9-f5594067b8eb?tenantId=809f94a6-0477-4390-b86e-eab14c5493a7\"}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"DestinatarioPrincipal\":\"notificacoes@empresa.com.br\",\"SiteSharePoint\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"ListaChecklistGuid\":\"32e2e372-46e5-4251-ad93-6fdf7622c5ac\",\"ListaPlanosGuid\":\"2a6d3ac7-1942-42bc-bc1d-6a073e93d628\",\"DiasJanela\":7,\"UrlListaChecklists\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"UrlListaPlanos\":\"https://apps.powerapps.com/play/e/00000000-0000-0000-0000-000000000002/app/4b8caf32-1836-407b-a7f9-f5594067b8eb?tenantId=00000000-0000-0000-0000-000000000003\"}}"
     },
     {
       "node_id": "Compor_Datas_Janela",
@@ -426,13 +426,13 @@
         "runAfter": {},
         "type": "Compose",
         "inputs": {
-          "DestinatarioPrincipal": "cristiancarlos@empresa.com.br",
+          "DestinatarioPrincipal": "notificacoes@empresa.com.br",
           "SiteSharePoint": "https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op",
           "ListaChecklistGuid": "32e2e372-46e5-4251-ad93-6fdf7622c5ac",
           "ListaPlanosGuid": "2a6d3ac7-1942-42bc-bc1d-6a073e93d628",
           "DiasJanela": 7,
           "UrlListaChecklists": "https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op",
-          "UrlListaPlanos": "https://apps.powerapps.com/play/e/4a9ba077-4920-ea16-ae45-293f56eb85e3/app/4b8caf32-1836-407b-a7f9-f5594067b8eb?tenantId=809f94a6-0477-4390-b86e-eab14c5493a7"
+          "UrlListaPlanos": "https://apps.powerapps.com/play/e/00000000-0000-0000-0000-000000000002/app/4b8caf32-1836-407b-a7f9-f5594067b8eb?tenantId=00000000-0000-0000-0000-000000000003"
         }
       },
       "Compor_Datas_Janela": {

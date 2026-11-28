@@ -71,7 +71,7 @@ Content-Type: application/json
 
 ## 🗄️ 1.6. Arquitetura Relacional Dataverse Cross-Environment & Filtragem Server-Side (`fetchXml`)
 
-Quando o bot do Copilot Studio reside no Ambiente A (ex.: `https://org165415fc.crm.dynamics.com`) e as tabelas relacionais de SST residem no Ambiente B (`https://orgd15f46d4.crm2.dynamics.com` — `GOVERNANCA_SST_RELACIONAL`):
+Quando o bot do Copilot Studio reside no Ambiente A (ex.: `https://org-enterprise.crm.dynamics.com`) e as tabelas relacionais de SST residem no Ambiente B (`https://org-enterprise.crm.dynamics.com` — `GOVERNANCA_SST_RELACIONAL`):
 
 ### 1.6.1. Tabelas Relacionais Oficiais SST no Dataverse (`orgd15f46d4`)
 | Entidade | `entityName` (`ManualTaskInput` - Plural) | `<entity name="...">` (`fetchXml` - Singular) | Chave Primária | Colunas Principais |
@@ -84,7 +84,7 @@ Quando o bot do Copilot Studio reside no Ambiente A (ex.: `https://org165415fc.c
 1. **Roteamento Cross-Environment (`ListRecordsWithOrganization`):**
    - NUNCA utilize `operationId: ListRecords` ou `organization: default.cds` quando as tabelas estiverem em outro ambiente Dataverse — isso consulta o ambiente local do bot e falha com:
      `HTTP 404: Resource not found for the segment 'sst_documentossts'`.
-   - Utilize sempre as operações `WithOrganization` (`ListRecordsWithOrganization`, `GetItemWithOrganization`, `CreateRecordWithOrganization`, `UpdateRecordWithOrganization`) passando `organization: https://orgd15f46d4.crm2.dynamics.com` como `ManualTaskInput`.
+   - Utilize sempre as operações `WithOrganization` (`ListRecordsWithOrganization`, `GetItemWithOrganization`, `CreateRecordWithOrganization`, `UpdateRecordWithOrganization`) passando `organization: https://org-enterprise.crm.dynamics.com` como `ManualTaskInput`.
 2. **Vínculo de `connectionreference` (`ConnectionReferenceNotFound`):**
    - Toda `connectionReferenceLogicalName` referenciada nos `TaskDialog` do bot DEVE:
      1. Existir na tabela `connectionreferences` do ambiente onde o bot roda (com `connectionid` válido para `shared_commondataserviceforapps`);
@@ -115,7 +115,7 @@ action:
   inputs:
     - kind: ManualTaskInput
       propertyName: organization
-      value: https://orgd15f46d4.crm2.dynamics.com
+      value: https://org-enterprise.crm.dynamics.com
     - kind: ManualTaskInput
       propertyName: entityName
       value: sst_documentossts

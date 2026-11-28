@@ -1,6 +1,6 @@
 {
   "flow_id": "fe52d07d-5a88-e4e8-09ef-bc128b7f7725",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "oper-opsul-agente-ia-e-plano-de-acao-nr-20-no-planner-cipa",
   "display_name": "OPER_OPSUL - Agente IA e Plano de Ação NR-20 no Planner CIPA",
   "state": "Started",
@@ -176,7 +176,7 @@
       "connector_id": "builtin_compose",
       "operation_id": "Compose",
       "summary": "[ACTION] Compose Adaptive Card Teams (builtin_compose::Compose)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"$schema\":\"http://adaptivecards.io/schemas/adaptive-card.json\",\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"@concat('🚨 INSPEÇÃO ANUAL CIPA (NR-05 / NR-20) — PLANO DE AÇÃO CRIADO NO PLANNER (', coalesce(triggerBody()?['base'], 'UNIDADE_OP'), ')')\",\"weight\":\"Bolder\",\"size\":\"Medium\",\"color\":\"Attention\",\"wrap\":true},{\"type\":\"TextBlock\",\"text\":\"A inspeção anual da área foi concluída e os Planos de Ação para os apontamentos foram registrados no **Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20**.\",\"wrap\":true},{\"type\":\"FactSet\",\"facts\":[{\"title\":\"Protocolo:\",\"value\":\"@coalesce(triggerBody()?['protocolo'], '-')\"},{\"title\":\"Base / Data:\",\"value\":\"@concat(coalesce(triggerBody()?['base'], 'UNIDADE_OP'), ' (', coalesce(triggerBody()?['data'], '-'), ')')\"},{\"title\":\"Área Concluída:\",\"value\":\"@coalesce(triggerBody()?['area_nome'], first(variables('varPlanosCriados'))?['area_nome'], '-')\"},{\"title\":\"Responsável (SSO):\",\"value\":\"@concat(coalesce(triggerBody()?['responsavel_nome'], '-'), ' (', coalesce(triggerBody()?['responsavel_email'], '-'), ')')\"},{\"title\":\"Tarefas no Planner:\",\"value\":\"@concat(string(length(variables('varPlanosCriados'))), ' plano(s) no Bucket PLANO DE AÇÃO NR 20')\"}]},{\"type\":\"Container\",\"style\":\"emphasis\",\"items\":[{\"type\":\"TextBlock\",\"text\":\"🛠️ **Detalhamento das Ações Corretivas (CIPA UNIDADE_OP):**\",\"weight\":\"Bolder\",\"wrap\":true},{\"type\":\"TextBlock\",\"text\":\"@variables('varResumoPlanosTeams')\",\"wrap\":true}]}],\"actions\":[{\"type\":\"Action.OpenUrl\",\"title\":\"📋 Abrir Planner CIPA UNIDADE_OP (Plano de Ação NR 20)\",\"url\":\"https://tasks.office.com/Enterprisedistribuidora.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\"},{\"type\":\"Action.OpenUrl\",\"title\":\"📝 Abrir Checklist Anual NR-05 / NR-20\",\"url\":\"https://org3359db9c.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_anual_app.html\"}]}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"$schema\":\"http://adaptivecards.io/schemas/adaptive-card.json\",\"type\":\"AdaptiveCard\",\"version\":\"1.4\",\"body\":[{\"type\":\"TextBlock\",\"text\":\"@concat('🚨 INSPEÇÃO ANUAL CIPA (NR-05 / NR-20) — PLANO DE AÇÃO CRIADO NO PLANNER (', coalesce(triggerBody()?['base'], 'UNIDADE_OP'), ')')\",\"weight\":\"Bolder\",\"size\":\"Medium\",\"color\":\"Attention\",\"wrap\":true},{\"type\":\"TextBlock\",\"text\":\"A inspeção anual da área foi concluída e os Planos de Ação para os apontamentos foram registrados no **Planner CIPA UNIDADE_OP → Bucket PLANO DE AÇÃO NR 20**.\",\"wrap\":true},{\"type\":\"FactSet\",\"facts\":[{\"title\":\"Protocolo:\",\"value\":\"@coalesce(triggerBody()?['protocolo'], '-')\"},{\"title\":\"Base / Data:\",\"value\":\"@concat(coalesce(triggerBody()?['base'], 'UNIDADE_OP'), ' (', coalesce(triggerBody()?['data'], '-'), ')')\"},{\"title\":\"Área Concluída:\",\"value\":\"@coalesce(triggerBody()?['area_nome'], first(variables('varPlanosCriados'))?['area_nome'], '-')\"},{\"title\":\"Responsável (SSO):\",\"value\":\"@concat(coalesce(triggerBody()?['responsavel_nome'], '-'), ' (', coalesce(triggerBody()?['responsavel_email'], '-'), ')')\"},{\"title\":\"Tarefas no Planner:\",\"value\":\"@concat(string(length(variables('varPlanosCriados'))), ' plano(s) no Bucket PLANO DE AÇÃO NR 20')\"}]},{\"type\":\"Container\",\"style\":\"emphasis\",\"items\":[{\"type\":\"TextBlock\",\"text\":\"🛠️ **Detalhamento das Ações Corretivas (CIPA UNIDADE_OP):**\",\"weight\":\"Bolder\",\"wrap\":true},{\"type\":\"TextBlock\",\"text\":\"@variables('varResumoPlanosTeams')\",\"wrap\":true}]}],\"actions\":[{\"type\":\"Action.OpenUrl\",\"title\":\"📋 Abrir Planner CIPA UNIDADE_OP (Plano de Ação NR 20)\",\"url\":\"https://tasks.office.com/contoso.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi\"},{\"type\":\"Action.OpenUrl\",\"title\":\"📝 Abrir Checklist Anual NR-05 / NR-20\",\"url\":\"https://org-enterprise.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_anual_app.html\"}]}}"
     },
     {
       "node_id": "Enviar_Adaptive_Card_NR20_Teams",
@@ -727,12 +727,12 @@
                 {
                   "type": "Action.OpenUrl",
                   "title": "📋 Abrir Planner CIPA UNIDADE_OP (Plano de Ação NR 20)",
-                  "url": "https://tasks.office.com/Enterprisedistribuidora.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi"
+                  "url": "https://tasks.office.com/contoso.onmicrosoft.com/Home/PlanViews/6as_kHaNGUyfXBNrn0cSm2QABwVi"
                 },
                 {
                   "type": "Action.OpenUrl",
                   "title": "📝 Abrir Checklist Anual NR-05 / NR-20",
-                  "url": "https://org3359db9c.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_anual_app.html"
+                  "url": "https://org-enterprise.crm.dynamics.com/WebResources/opsul_inspecao_nr5_nr20_cipa_anual_app.html"
                 }
               ]
             }

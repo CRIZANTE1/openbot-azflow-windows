@@ -1,6 +1,6 @@
 {
   "flow_id": "44210afa-02a9-b686-8493-127a5874d01f",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "sst-empilhadeira-processamento-do-microsoft-forms-via-agentes-e-tratativa-no-teams-UNIDADE_OP",
   "display_name": "SST - Empilhadeira - Processamento do Microsoft Forms via Agentes e Tratativa no Teams - UNIDADE_OP",
   "state": "Started",
@@ -28,7 +28,7 @@
       "connector_id": "shared_microsoftforms",
       "operation_id": "CreateFormWebhook",
       "summary": "[TRIGGER] Quando uma nova resposta e enviada (shared_microsoftforms::CreateFormWebhook)",
-      "wdl_fragment_json": "{\"splitOn\":\"@triggerOutputs()?['body/value']\",\"type\":\"OpenApiConnectionWebhook\",\"inputs\":{\"parameters\":{\"form_id\":\"ppSfgHcEkEO4buqxTFSTp2Z9zJ6WDsJAmgSC38ubI6NUOE1MVDFQWElTTjhORDYyMFhTN1dSSjk2NC4u\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_microsoftforms\",\"operationId\":\"CreateFormWebhook\",\"connectionName\":\"shared_microsoftforms\"}}}"
+      "wdl_fragment_json": "{\"splitOn\":\"@triggerOutputs()?['body/value']\",\"type\":\"OpenApiConnectionWebhook\",\"inputs\":{\"parameters\":{\"form_id\":\"FORM_TEMPLATE_ID_PLACEHOLDER\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_microsoftforms\",\"operationId\":\"CreateFormWebhook\",\"connectionName\":\"shared_microsoftforms\"}}}"
     },
     {
       "node_id": "Compor_Config_Fluxo_Forms",
@@ -38,7 +38,7 @@
       "connector_id": "builtin_compose",
       "operation_id": "Compose",
       "summary": "[ACTION] Compor Config Fluxo Forms (builtin_compose::Compose)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"FormId\":\"ppSfgHcEkEO4buqxTFSTp2Z9zJ6WDsJAmgSC38ubI6NUOE1MVDFQWElTTjhORDYyMFhTN1dSSjk2NC4u\",\"ModoPiloto\":true,\"EmailPiloto\":\"cristiancarlos@empresa.com.br\",\"EmailManutencaoSST\":\"cristiancarlos@empresa.com.br\",\"GrupoOperadoresEmail\":\"operadordeempilhadeira-UNIDADE_OP@empresa.com.br\",\"EmailResponsavelManutencaoPlanner\":\"jarbas@empresa.com.br\",\"PlannerGroupId\":\"4d74af3f-f87c-4ccd-8e2a-860afcf0a98f\",\"PlannerPlanId\":\"db-ARPGbu0Wuq3_Z_1P7n2QAA_LJ\",\"PlannerBucketId\":\"GhJZ6U1Pgk-_XMJlOIezS2QAHGfG\",\"PlannerBucketNome\":\"EMPILHADEIRAS\"}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Compose\",\"inputs\":{\"FormId\":\"FORM_TEMPLATE_ID_PLACEHOLDER\",\"ModoPiloto\":true,\"EmailPiloto\":\"notificacoes@empresa.com.br\",\"EmailManutencaoSST\":\"notificacoes@empresa.com.br\",\"GrupoOperadoresEmail\":\"notificacoes@empresa.com.br\",\"EmailResponsavelManutencaoPlanner\":\"notificacoes@empresa.com.br\",\"PlannerGroupId\":\"4d74af3f-f87c-4ccd-8e2a-860afcf0a98f\",\"PlannerPlanId\":\"db-ARPGbu0Wuq3_Z_1P7n2QAA_LJ\",\"PlannerBucketId\":\"GhJZ6U1Pgk-_XMJlOIezS2QAHGfG\",\"PlannerBucketNome\":\"EMPILHADEIRAS\"}}"
     },
     {
       "node_id": "Obter_Detalhes_Resposta_Forms",
@@ -98,7 +98,7 @@
       "connector_id": "builtin_compose",
       "operation_id": "Compose",
       "summary": "[ACTION] Compor Cabecalho Forms (builtin_compose::Compose)",
-      "wdl_fragment_json": "{\"runAfter\":{\"Selecionar_Nomes_Itens_NC\":[\"Succeeded\"]},\"type\":\"Compose\",\"inputs\":{\"TAG\":\"@replace(replace(replace(coalesce(body('Obter_Detalhes_Resposta_Forms')?['rfe25e525c9cb446492c9a54b52ce0be6'], '1 - A975Y07127H'), '\\\"', ''), '\\r', ' '), '\\n', ' ')\",\"Turno\":\"@coalesce(body('Obter_Detalhes_Resposta_Forms')?['r987d158f8a8644e19b0fdb8641026d6c'], 'Dia')\",\"Horimetro\":\"@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'], '')))), '0', replace(replace(replace(trim(string(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'])), '\\\"', ''), '\\r', ''), '\\n', ''))\",\"Observacoes\":\"@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8'], '')))), 'Sem observacoes adicionais', replace(replace(replace(replace(string(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8']), '\\\"', ''''), '\\\\', '/'), '\\r', ' '), '\\n', ' '))\",\"OperadorEmail\":\"@coalesce(body('Obter_Detalhes_Resposta_Forms')?['responder'], 'cristiancarlos@empresa.com.br')\",\"DataEnvio\":\"@formatDateTime(coalesce(body('Obter_Detalhes_Resposta_Forms')?['submitDate'], utcNow()), 'yyyy-MM-dd')\",\"QtdNC\":\"@length(body('Filtrar_Itens_NC'))\",\"QtdBloqueantesNC\":\"@length(body('Filtrar_Itens_Bloqueantes_NC'))\",\"MaquinaBloqueada\":\"@if(greater(length(body('Filtrar_Itens_Bloqueantes_NC')), 0), 'SIM', 'NAO')\",\"StatusGeral\":\"@if(greater(length(body('Filtrar_Itens_Bloqueantes_NC')), 0), 'Bloqueada - Item Muito Critico NC', if(greater(length(body('Filtrar_Itens_NC')), 0), 'Com Ressalva - Plano de Acao Aberto', 'Liberada - 100% Conforme'))\",\"ResumoItensNC\":\"@if(greater(length(body('Selecionar_Nomes_Itens_NC')), 0), join(body('Selecionar_Nomes_Itens_NC'), '; '), 'Nenhuma nao conformidade')\"}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Selecionar_Nomes_Itens_NC\":[\"Succeeded\"]},\"type\":\"Compose\",\"inputs\":{\"TAG\":\"@replace(replace(replace(coalesce(body('Obter_Detalhes_Resposta_Forms')?['rfe25e525c9cb446492c9a54b52ce0be6'], '1 - A975Y07127H'), '\\\"', ''), '\\r', ' '), '\\n', ' ')\",\"Turno\":\"@coalesce(body('Obter_Detalhes_Resposta_Forms')?['r987d158f8a8644e19b0fdb8641026d6c'], 'Dia')\",\"Horimetro\":\"@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'], '')))), '0', replace(replace(replace(trim(string(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'])), '\\\"', ''), '\\r', ''), '\\n', ''))\",\"Observacoes\":\"@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8'], '')))), 'Sem observacoes adicionais', replace(replace(replace(replace(string(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8']), '\\\"', ''''), '\\\\', '/'), '\\r', ' '), '\\n', ' '))\",\"OperadorEmail\":\"@coalesce(body('Obter_Detalhes_Resposta_Forms')?['responder'], 'notificacoes@empresa.com.br')\",\"DataEnvio\":\"@formatDateTime(coalesce(body('Obter_Detalhes_Resposta_Forms')?['submitDate'], utcNow()), 'yyyy-MM-dd')\",\"QtdNC\":\"@length(body('Filtrar_Itens_NC'))\",\"QtdBloqueantesNC\":\"@length(body('Filtrar_Itens_Bloqueantes_NC'))\",\"MaquinaBloqueada\":\"@if(greater(length(body('Filtrar_Itens_Bloqueantes_NC')), 0), 'SIM', 'NAO')\",\"StatusGeral\":\"@if(greater(length(body('Filtrar_Itens_Bloqueantes_NC')), 0), 'Bloqueada - Item Muito Critico NC', if(greater(length(body('Filtrar_Itens_NC')), 0), 'Com Ressalva - Plano de Acao Aberto', 'Liberada - 100% Conforme'))\",\"ResumoItensNC\":\"@if(greater(length(body('Selecionar_Nomes_Itens_NC')), 0), join(body('Selecionar_Nomes_Itens_NC'), '; '), 'Nenhuma nao conformidade')\"}}"
     },
     {
       "node_id": "Invocar_Agente_Concierge_Triagem_Forms",
@@ -298,7 +298,7 @@
       "connector_id": "shared_planner",
       "operation_id": "CreateTask_V3",
       "summary": "[ACTION] Criar Tarefa Manutencao Planner (shared_planner::CreateTask_V3)",
-      "wdl_fragment_json": "{\"runAfter\":{\"Atualizar_Plano_Manter_Bloqueada_SharePoint\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_planner\",\"connectionName\":\"shared_planner\",\"operationId\":\"CreateTask_V3\"},\"parameters\":{\"body/groupId\":\"4d74af3f-f87c-4ccd-8e2a-860afcf0a98f\",\"body/planId\":\"db-ARPGbu0Wuq3_Z_1P7n2QAA_LJ\",\"body/bucketId\":\"GhJZ6U1Pgk-_XMJlOIezS2QAHGfG\",\"body/title\":\"@take(toUpper(concat('[EMPILHADEIRA BLOQUEADA • ', outputs('Compor_Cabecalho_Forms')?['TAG'], '] ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], items('Aplicar_a_cada_Item_NC')?['Codigo'], 'Manutencao Corretiva'))), 250)\",\"body/startDateTime\":\"@utcNow()\",\"body/dueDateTime\":\"@concat(addDays(utcNow(), coalesce(items('Aplicar_a_cada_Item_NC')?['DiasSLA'], 1), 'yyyy-MM-dd'), 'T18:00:00Z')\",\"body/assignments\":\"jarbas@empresa.com.br\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Atualizar_Plano_Manter_Bloqueada_SharePoint\":[\"Succeeded\",\"Failed\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_planner\",\"connectionName\":\"shared_planner\",\"operationId\":\"CreateTask_V3\"},\"parameters\":{\"body/groupId\":\"4d74af3f-f87c-4ccd-8e2a-860afcf0a98f\",\"body/planId\":\"db-ARPGbu0Wuq3_Z_1P7n2QAA_LJ\",\"body/bucketId\":\"GhJZ6U1Pgk-_XMJlOIezS2QAHGfG\",\"body/title\":\"@take(toUpper(concat('[EMPILHADEIRA BLOQUEADA • ', outputs('Compor_Cabecalho_Forms')?['TAG'], '] ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], items('Aplicar_a_cada_Item_NC')?['Codigo'], 'Manutencao Corretiva'))), 250)\",\"body/startDateTime\":\"@utcNow()\",\"body/dueDateTime\":\"@concat(addDays(utcNow(), coalesce(items('Aplicar_a_cada_Item_NC')?['DiasSLA'], 1), 'yyyy-MM-dd'), 'T18:00:00Z')\",\"body/assignments\":\"notificacoes@empresa.com.br\"}}}"
     },
     {
       "node_id": "Atualizar_Detalhes_Tarefa_Manutencao_Planner",
@@ -308,7 +308,7 @@
       "connector_id": "shared_planner",
       "operation_id": "UpdateTaskDetails_V2",
       "summary": "[ACTION] Atualizar Detalhes Tarefa Manutencao Planner (shared_planner::UpdateTaskDetails_V2)",
-      "wdl_fragment_json": "{\"runAfter\":{\"Criar_Tarefa_Manutencao_Planner\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_planner\",\"connectionName\":\"shared_planner\",\"operationId\":\"UpdateTaskDetails_V2\"},\"parameters\":{\"id\":\"@body('Criar_Tarefa_Manutencao_Planner')?['id']\",\"body/description\":\"@concat('=== MANUTENÇÃO DE EMPILHADEIRA BLOQUEADA (NR-11 / ANEXO C - UNIDADE_OP) ===', decodeUriComponent('%0A'), 'Status da Máquina: MANTER BLOQUEADA / AGUARDANDO MANUTENÇÃO', decodeUriComponent('%0A'), 'Responsável Manutenção: Jarbas Murilo dos Reis Marinho (jarbas@empresa.com.br)', decodeUriComponent('%0A'), 'Empilhadeira (TAG): ', outputs('Compor_Cabecalho_Forms')?['TAG'], ' (Horímetro: ', outputs('Compor_Cabecalho_Forms')?['Horimetro'], ' h)', decodeUriComponent('%0A'), 'Item Não Conforme: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], '-'), decodeUriComponent('%0A'), 'Criticidade / SLA: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Faixa'], '-'), decodeUriComponent('%0A'), 'Operador Relator: ', coalesce(outputs('Compor_Cabecalho_Forms')?['OperadorEmail'], '-'), decodeUriComponent('%0A'), 'Relato do Operador: ', coalesce(outputs('Compor_Cabecalho_Forms')?['Observacoes'], '-'), decodeUriComponent('%0A'), 'Apontamento na Tratativa Teams: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['acao_corretiva_executada'], '-'), decodeUriComponent('%0A'), 'Nº O.S. / Evidência: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['numero_os_evidencia'], '-'), decodeUriComponent('%0A'), 'Diagnóstico IA (Agente Desvios): ', coalesce(outputs('Sanitizar_Parecer_Manutencao_IA'), '-'), decodeUriComponent('%0A'), 'ID Plano SharePoint: #', string(coalesce(body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['Id'], body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['ID'], '1')))\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Criar_Tarefa_Manutencao_Planner\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_planner\",\"connectionName\":\"shared_planner\",\"operationId\":\"UpdateTaskDetails_V2\"},\"parameters\":{\"id\":\"@body('Criar_Tarefa_Manutencao_Planner')?['id']\",\"body/description\":\"@concat('=== MANUTENÇÃO DE EMPILHADEIRA BLOQUEADA (NR-11 / ANEXO C - UNIDADE_OP) ===', decodeUriComponent('%0A'), 'Status da Máquina: MANTER BLOQUEADA / AGUARDANDO MANUTENÇÃO', decodeUriComponent('%0A'), 'Responsável Manutenção: Jarbas Murilo dos Reis Marinho (notificacoes@empresa.com.br)', decodeUriComponent('%0A'), 'Empilhadeira (TAG): ', outputs('Compor_Cabecalho_Forms')?['TAG'], ' (Horímetro: ', outputs('Compor_Cabecalho_Forms')?['Horimetro'], ' h)', decodeUriComponent('%0A'), 'Item Não Conforme: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], '-'), decodeUriComponent('%0A'), 'Criticidade / SLA: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Faixa'], '-'), decodeUriComponent('%0A'), 'Operador Relator: ', coalesce(outputs('Compor_Cabecalho_Forms')?['OperadorEmail'], '-'), decodeUriComponent('%0A'), 'Relato do Operador: ', coalesce(outputs('Compor_Cabecalho_Forms')?['Observacoes'], '-'), decodeUriComponent('%0A'), 'Apontamento na Tratativa Teams: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['acao_corretiva_executada'], '-'), decodeUriComponent('%0A'), 'Nº O.S. / Evidência: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['numero_os_evidencia'], '-'), decodeUriComponent('%0A'), 'Diagnóstico IA (Agente Desvios): ', coalesce(outputs('Sanitizar_Parecer_Manutencao_IA'), '-'), decodeUriComponent('%0A'), 'ID Plano SharePoint: #', string(coalesce(body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['Id'], body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['ID'], '1')))\"}}}"
     },
     {
       "node_id": "Compor_Item_Espelho_SST",
@@ -641,7 +641,7 @@
         "type": "OpenApiConnectionWebhook",
         "inputs": {
           "parameters": {
-            "form_id": "ppSfgHcEkEO4buqxTFSTp2Z9zJ6WDsJAmgSC38ubI6NUOE1MVDFQWElTTjhORDYyMFhTN1dSSjk2NC4u"
+            "form_id": "FORM_TEMPLATE_ID_PLACEHOLDER"
           },
           "host": {
             "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftforms",
@@ -656,12 +656,12 @@
         "runAfter": {},
         "type": "Compose",
         "inputs": {
-          "FormId": "ppSfgHcEkEO4buqxTFSTp2Z9zJ6WDsJAmgSC38ubI6NUOE1MVDFQWElTTjhORDYyMFhTN1dSSjk2NC4u",
+          "FormId": "FORM_TEMPLATE_ID_PLACEHOLDER",
           "ModoPiloto": true,
-          "EmailPiloto": "cristiancarlos@empresa.com.br",
-          "EmailManutencaoSST": "cristiancarlos@empresa.com.br",
-          "GrupoOperadoresEmail": "operadordeempilhadeira-UNIDADE_OP@empresa.com.br",
-          "EmailResponsavelManutencaoPlanner": "jarbas@empresa.com.br",
+          "EmailPiloto": "notificacoes@empresa.com.br",
+          "EmailManutencaoSST": "notificacoes@empresa.com.br",
+          "GrupoOperadoresEmail": "notificacoes@empresa.com.br",
+          "EmailResponsavelManutencaoPlanner": "notificacoes@empresa.com.br",
           "PlannerGroupId": "4d74af3f-f87c-4ccd-8e2a-860afcf0a98f",
           "PlannerPlanId": "db-ARPGbu0Wuq3_Z_1P7n2QAA_LJ",
           "PlannerBucketId": "GhJZ6U1Pgk-_XMJlOIezS2QAHGfG",
@@ -993,7 +993,7 @@
           "Turno": "@coalesce(body('Obter_Detalhes_Resposta_Forms')?['r987d158f8a8644e19b0fdb8641026d6c'], 'Dia')",
           "Horimetro": "@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'], '')))), '0', replace(replace(replace(trim(string(body('Obter_Detalhes_Resposta_Forms')?['ra0b6dc84929d45abb9223a578bfc8e1f'])), '\"', ''), '\r', ''), '\n', ''))",
           "Observacoes": "@if(empty(trim(string(coalesce(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8'], '')))), 'Sem observacoes adicionais', replace(replace(replace(replace(string(body('Obter_Detalhes_Resposta_Forms')?['r55dcd07f22ab46928030d469e51502a8']), '\"', ''''), '\\', '/'), '\r', ' '), '\n', ' '))",
-          "OperadorEmail": "@coalesce(body('Obter_Detalhes_Resposta_Forms')?['responder'], 'cristiancarlos@empresa.com.br')",
+          "OperadorEmail": "@coalesce(body('Obter_Detalhes_Resposta_Forms')?['responder'], 'notificacoes@empresa.com.br')",
           "DataEnvio": "@formatDateTime(coalesce(body('Obter_Detalhes_Resposta_Forms')?['submitDate'], utcNow()), 'yyyy-MM-dd')",
           "QtdNC": "@length(body('Filtrar_Itens_NC'))",
           "QtdBloqueantesNC": "@length(body('Filtrar_Itens_Bloqueantes_NC'))",
@@ -1343,7 +1343,7 @@
                           "body/title": "@take(toUpper(concat('[EMPILHADEIRA BLOQUEADA • ', outputs('Compor_Cabecalho_Forms')?['TAG'], '] ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], items('Aplicar_a_cada_Item_NC')?['Codigo'], 'Manutencao Corretiva'))), 250)",
                           "body/startDateTime": "@utcNow()",
                           "body/dueDateTime": "@concat(addDays(utcNow(), coalesce(items('Aplicar_a_cada_Item_NC')?['DiasSLA'], 1), 'yyyy-MM-dd'), 'T18:00:00Z')",
-                          "body/assignments": "jarbas@empresa.com.br"
+                          "body/assignments": "notificacoes@empresa.com.br"
                         }
                       }
                     },
@@ -1362,7 +1362,7 @@
                         },
                         "parameters": {
                           "id": "@body('Criar_Tarefa_Manutencao_Planner')?['id']",
-                          "body/description": "@concat('=== MANUTENÇÃO DE EMPILHADEIRA BLOQUEADA (NR-11 / ANEXO C - UNIDADE_OP) ===', decodeUriComponent('%0A'), 'Status da Máquina: MANTER BLOQUEADA / AGUARDANDO MANUTENÇÃO', decodeUriComponent('%0A'), 'Responsável Manutenção: Jarbas Murilo dos Reis Marinho (jarbas@empresa.com.br)', decodeUriComponent('%0A'), 'Empilhadeira (TAG): ', outputs('Compor_Cabecalho_Forms')?['TAG'], ' (Horímetro: ', outputs('Compor_Cabecalho_Forms')?['Horimetro'], ' h)', decodeUriComponent('%0A'), 'Item Não Conforme: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], '-'), decodeUriComponent('%0A'), 'Criticidade / SLA: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Faixa'], '-'), decodeUriComponent('%0A'), 'Operador Relator: ', coalesce(outputs('Compor_Cabecalho_Forms')?['OperadorEmail'], '-'), decodeUriComponent('%0A'), 'Relato do Operador: ', coalesce(outputs('Compor_Cabecalho_Forms')?['Observacoes'], '-'), decodeUriComponent('%0A'), 'Apontamento na Tratativa Teams: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['acao_corretiva_executada'], '-'), decodeUriComponent('%0A'), 'Nº O.S. / Evidência: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['numero_os_evidencia'], '-'), decodeUriComponent('%0A'), 'Diagnóstico IA (Agente Desvios): ', coalesce(outputs('Sanitizar_Parecer_Manutencao_IA'), '-'), decodeUriComponent('%0A'), 'ID Plano SharePoint: #', string(coalesce(body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['Id'], body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['ID'], '1')))"
+                          "body/description": "@concat('=== MANUTENÇÃO DE EMPILHADEIRA BLOQUEADA (NR-11 / ANEXO C - UNIDADE_OP) ===', decodeUriComponent('%0A'), 'Status da Máquina: MANTER BLOQUEADA / AGUARDANDO MANUTENÇÃO', decodeUriComponent('%0A'), 'Responsável Manutenção: Jarbas Murilo dos Reis Marinho (notificacoes@empresa.com.br)', decodeUriComponent('%0A'), 'Empilhadeira (TAG): ', outputs('Compor_Cabecalho_Forms')?['TAG'], ' (Horímetro: ', outputs('Compor_Cabecalho_Forms')?['Horimetro'], ' h)', decodeUriComponent('%0A'), 'Item Não Conforme: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Item'], '-'), decodeUriComponent('%0A'), 'Criticidade / SLA: ', coalesce(items('Aplicar_a_cada_Item_NC')?['Faixa'], '-'), decodeUriComponent('%0A'), 'Operador Relator: ', coalesce(outputs('Compor_Cabecalho_Forms')?['OperadorEmail'], '-'), decodeUriComponent('%0A'), 'Relato do Operador: ', coalesce(outputs('Compor_Cabecalho_Forms')?['Observacoes'], '-'), decodeUriComponent('%0A'), 'Apontamento na Tratativa Teams: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['acao_corretiva_executada'], '-'), decodeUriComponent('%0A'), 'Nº O.S. / Evidência: ', coalesce(body('Enviar_Card_Tratativa_Manutencao_Teams')?['data']?['numero_os_evidencia'], '-'), decodeUriComponent('%0A'), 'Diagnóstico IA (Agente Desvios): ', coalesce(outputs('Sanitizar_Parecer_Manutencao_IA'), '-'), decodeUriComponent('%0A'), 'ID Plano SharePoint: #', string(coalesce(body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['Id'], body('Criar_Plano_Acao_Empilhadeira_Item_NC')?['ID'], '1')))"
                         }
                       }
                     }

@@ -44,9 +44,9 @@ flowchart TD
     end
 
     subgraph AZURE["Microsoft Power Platform / Azure Environments"]
-        ENV1["Enterprise Cloud - Desenvolvimento<br/>898c553e-12ff-e6c6-8b11-bc7586165a03 (36 fluxos)"]
-        ENV2["Workspace Corporativo<br/>4a9ba077-4920-ea16-ae45-293f56eb85e3 (3 fluxos)"]
-        ENV3["Default Environment<br/>Default-809f94a6-0477-4390-b86e-eab14c5493a7 (1 fluxo)"]
+        ENV1["Enterprise Cloud - Desenvolvimento<br/>00000000-0000-0000-0000-000000000001 (36 fluxos)"]
+        ENV2["Workspace Corporativo<br/>00000000-0000-0000-0000-000000000002 (3 fluxos)"]
+        ENV3["Default Environment<br/>Default-00000000-0000-0000-0000-000000000003 (1 fluxo)"]
     end
 
     UI <--> OLLAMA
@@ -237,9 +237,9 @@ No acionamento inicial do bot, **`0` skills estão carregadas na memória do pro
 
 | Ambiente (`display_name`) | `environment_id` | Qtd. Fluxos | Papel Operacional |
 | :--- | :--- | :---: | :--- |
-| **Enterprise Cloud - Desenvolvimento** | `898c553e-12ff-e6c6-8b11-bc7586165a03` | **36** | Ambiente principal de automações SST, SIGS, SISSO, Planner, OCR de PDFs, E-mails e Agentes Copilot. |
-| **Workspace Corporativo** | `4a9ba077-4920-ea16-ae45-293f56eb85e3` | **3** | Fluxos complementares de Ficha EPI Corporativa e Portais Web autenticados (Blitz de SMS e SMART Multas). |
-| **Default Environment** | `Default-809f94a6-0477-4390-b86e-eab14c5493a7` | **1** | Controle corporativo de Vencimento de ASO. |
+| **Enterprise Cloud - Desenvolvimento** | `00000000-0000-0000-0000-000000000001` | **36** | Ambiente principal de automações SST, SIGS, SISSO, Planner, OCR de PDFs, E-mails e Agentes Copilot. |
+| **Workspace Corporativo** | `00000000-0000-0000-0000-000000000002` | **3** | Fluxos complementares de Ficha EPI Corporativa e Portais Web autenticados (Blitz de SMS e SMART Multas). |
+| **Default Environment** | `Default-00000000-0000-0000-0000-000000000003` | **1** | Controle corporativo de Vencimento de ASO. |
 | **TOTAL NO GRAFO SQLITE** | **3 Ambientes** | **40 Fluxos** | **9 Fluxos `small` (`<= 8` nós) + 31 Fluxos `large` (`> 8` nós) = `995 Nós` e `982 Arestas`** |
 
 ### 8.2. Os 9 Fluxos `Small` (`<= 8` Nós) — 100% Geráveis e Editáveis pelo Modelo Local (`Ollama 1.5B/2B`)

@@ -1,6 +1,6 @@
 {
   "flow_id": "38abac2b-332e-58e2-31ea-7e092597d2d7",
-  "environment_id": "4a9ba077-4920-ea16-ae45-293f56eb85e3",
+  "environment_id": "00000000-0000-0000-0000-000000000002",
   "slug": "oper-opsul-portal-web-blitz-de-sms-com-login",
   "display_name": "OPER_OPSUL - Portal Web Blitz de SMS (Com Login)",
   "state": "Started",
@@ -32,7 +32,7 @@
       "connector_id": "builtin_response",
       "operation_id": "Http",
       "summary": "[ACTION] Response Portal HTML (builtin_response::Http)",
-      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Response\",\"kind\":\"Http\",\"inputs\":{\"statusCode\":200,\"headers\":{\"Content-Type\":\"text/html; charset=utf-8\",\"Cache-Control\":\"no-store, no-cache, must-revalidate\"},\"body\":\"<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8' /><meta http-equiv='refresh' content='0;url=https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' /><title>Redirecionando para Login Corporativo Enterprise...</title><script>window.location.replace('https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html');</script></head><body style='font-family:sans-serif;background:#004415;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><p>Redirecionando para autenticação corporativa Empresa Corporativa (<a href='https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' style='color:#FEDC00;'>clique aqui</a>)...</p></body></html>\"}}"
+      "wdl_fragment_json": "{\"runAfter\":{},\"type\":\"Response\",\"kind\":\"Http\",\"inputs\":{\"statusCode\":200,\"headers\":{\"Content-Type\":\"text/html; charset=utf-8\",\"Cache-Control\":\"no-store, no-cache, must-revalidate\"},\"body\":\"<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8' /><meta http-equiv='refresh' content='0;url=https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' /><title>Redirecionando para Login Corporativo Enterprise...</title><script>window.location.replace('https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html');</script></head><body style='font-family:sans-serif;background:#004415;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><p>Redirecionando para autenticação corporativa Empresa Corporativa (<a href='https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' style='color:#FEDC00;'>clique aqui</a>)...</p></body></html>\"}}"
     }
   ],
   "edges": [
@@ -79,7 +79,7 @@
             "Content-Type": "text/html; charset=utf-8",
             "Cache-Control": "no-store, no-cache, must-revalidate"
           },
-          "body": "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8' /><meta http-equiv='refresh' content='0;url=https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' /><title>Redirecionando para Login Corporativo Enterprise...</title><script>window.location.replace('https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html');</script></head><body style='font-family:sans-serif;background:#004415;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><p>Redirecionando para autenticação corporativa Empresa Corporativa (<a href='https://org3359db9c.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' style='color:#FEDC00;'>clique aqui</a>)...</p></body></html>"
+          "body": "<!DOCTYPE html><html lang='pt-BR'><head><meta charset='UTF-8' /><meta http-equiv='refresh' content='0;url=https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' /><title>Redirecionando para Login Corporativo Enterprise...</title><script>window.location.replace('https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html');</script></head><body style='font-family:sans-serif;background:#004415;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'><p>Redirecionando para autenticação corporativa Empresa Corporativa (<a href='https://org-enterprise.crm.dynamics.com/WebResources/opsul_blitz_sms_app_v4.html' style='color:#FEDC00;'>clique aqui</a>)...</p></body></html>"
         }
       }
     },

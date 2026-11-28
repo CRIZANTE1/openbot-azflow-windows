@@ -1,6 +1,6 @@
 {
   "flow_id": "4f3559e1-e8e1-c09b-3f74-82f5121df504",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "fluxo-b-1-emails",
   "display_name": "Fluxo B.1 - Emails",
   "state": "Started",
@@ -25,7 +25,7 @@
       "connector_id": "shared_office365",
       "operation_id": "OnNewEmailV3",
       "summary": "[TRIGGER] Email Assinatura Concluida (shared_office365::OnNewEmailV3)",
-      "wdl_fragment_json": "{\"splitOn\":\"@triggerOutputs()?['body/value']\",\"metadata\":{\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAAAAAEMAAA=\":\"Caixa de Entrada\",\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAsnqAisAAA=\":\"Docusing\"},\"type\":\"OpenApiConnectionNotification\",\"inputs\":{\"parameters\":{\"from\":\"dse_NA4@docusign.net\",\"includeAttachments\":false,\"fetchOnlyWithAttachment\":true,\"folderPath\":\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAsnqAisAAA=\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"OnNewEmailV3\",\"connectionName\":\"shared_office365\"}}}"
+      "wdl_fragment_json": "{\"splitOn\":\"@triggerOutputs()?['body/value']\",\"metadata\":{\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAAAAAEMAAA=\":\"Caixa de Entrada\",\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAsnqAisAAA=\":\"Docusing\"},\"type\":\"OpenApiConnectionNotification\",\"inputs\":{\"parameters\":{\"from\":\"notificacoes@empresa.com.br\",\"includeAttachments\":false,\"fetchOnlyWithAttachment\":true,\"folderPath\":\"Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAsnqAisAAA=\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"OnNewEmailV3\",\"connectionName\":\"shared_office365\"}}}"
     },
     {
       "node_id": "Para_cada_anexo_email",
@@ -147,7 +147,7 @@
         "type": "OpenApiConnectionNotification",
         "inputs": {
           "parameters": {
-            "from": "dse_NA4@docusign.net",
+            "from": "notificacoes@empresa.com.br",
             "includeAttachments": false,
             "fetchOnlyWithAttachment": true,
             "folderPath": "Id::AAMkAGMwODA3NzY3LTdhM2UtNDYyMy1iZDFkLTI0ODg0YWVkZTUyNQAuAAAAAAAU5thhN3CHSpwq3XSxABLxAQAQ9CfIXgo4Rr_rjFCx5zDSAAsnqAisAAA="

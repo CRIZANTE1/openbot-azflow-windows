@@ -127,7 +127,7 @@ Quando um agente ou subagente do Copilot Studio consulta tabelas relacionais do 
      - Limite `TOP` (`<fetch top="25">`)
      - Agregação SQL (`<fetch aggregate="true">`)
 4. **Roteamento Cross-Environment (`organization` explícito):**
-   - Quando o bot reside no ambiente `Default` (`org165415fc`) e as tabelas SST residem no ambiente `GOVERNANCA_SST_RELACIONAL` (`https://orgd15f46d4.crm2.dynamics.com`), todas as ações devem usar `ListRecordsWithOrganization` / `GetItemWithOrganization` / `CreateRecordWithOrganization` / `UpdateRecordWithOrganization` com `ManualTaskInput` `organization: https://orgd15f46d4.crm2.dynamics.com` (evitando `HTTP 404 Resource not found for the segment`).
+   - Quando o bot reside no ambiente `Default` (`org165415fc`) e as tabelas SST residem no ambiente `GOVERNANCA_SST_RELACIONAL` (`https://org-enterprise.crm.dynamics.com`), todas as ações devem usar `ListRecordsWithOrganization` / `GetItemWithOrganization` / `CreateRecordWithOrganization` / `UpdateRecordWithOrganization` com `ManualTaskInput` `organization: https://org-enterprise.crm.dynamics.com` (evitando `HTTP 404 Resource not found for the segment`).
    - Atenção à diferença de nomenclatura: `entityName` no `ManualTaskInput` usa o plural (`sst_colaboradors`, `sst_documentossts`, `sst_planoacaossts`), enquanto `<entity name="...">` dentro do `fetchXml` usa o nome lógico singular (`sst_colaborador`, `sst_documentosst`, `sst_planoacaosst`).
 
 ### 2.2. Invocação do Agente via `InvokeAgent_V2`
@@ -219,7 +219,7 @@ Em fluxos com conferência humana no Teams (`OpenApiConnectionWebhook`):
 - [ ] Ações `CopyFileAsync` do SharePoint codificam o caractere `+` como `%2B` em `sourceFileId` (`replace(..., '+', '%2B')`)?
 - [ ] Todas as ações `ListRecordsWithOrganization` do Dataverse em `TaskDialog` expõem `propertyName: fetchXml` (`AutomaticTaskInput`, `shouldPromptUser: false`) para filtragem e projeção server-side?
 - [ ] Nenhum `TaskDialog` utiliza `propertyName` iniciado com `$` (`$filter`, `$select`, `$top`) que falha na compilação `PvaPublish` (`InvalidPropertyPath`)?
-- [ ] Em cenários Cross-Environment, todas as ações Dataverse usam operações `*WithOrganization` apontando para o ambiente correto (`https://orgd15f46d4.crm2.dynamics.com`) em vez de `default.cds`?
+- [ ] Em cenários Cross-Environment, todas as ações Dataverse usam operações `*WithOrganization` apontando para o ambiente correto (`https://org-enterprise.crm.dynamics.com`) em vez de `default.cds`?
 - [ ] As `connectionreferences` do agente existem no ambiente do bot e estão associadas via `bots(<botid>)/bot_connectionreference/$ref`?
 - [ ] Todas as consultas OData em listas SharePoint legadas utilizam `toUpper(...)` e evitam `substringof(...)` / `tolower(...)`?
 - [ ] O escape de aspas simples nas expressões utiliza 4 aspas no final e 6 aspas no `replace`?

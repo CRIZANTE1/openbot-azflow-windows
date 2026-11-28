@@ -1,6 +1,6 @@
 {
   "flow_id": "073c209a-f150-fbb8-c958-dae35006b4db",
-  "environment_id": "898c553e-12ff-e6c6-8b11-bc7586165a03",
+  "environment_id": "00000000-0000-0000-0000-000000000001",
   "slug": "fluxo-a-sigs-aprovacao-do-plano-e-criacao-do-servico",
   "display_name": "Fluxo A SIGS | Aprovação do Plano e Criação do Serviço",
   "state": "Started",
@@ -317,7 +317,7 @@
       "connector_id": "shared_approvals",
       "operation_id": "StartAndWaitForAnApproval",
       "summary": "[AGENT_NODE] Aprovacao Gestor Plano (shared_approvals::StartAndWaitForAnApproval)",
-      "wdl_fragment_json": "{\"metadata\":{\"operationMetadataId\":\"74b99ded-3ee9-4ac5-920e-7d625527648b\"},\"type\":\"OpenApiConnectionWebhook\",\"inputs\":{\"parameters\":{\"approvalType\":\"Basic\",\"WebhookApprovalCreationInput/title\":\"@concat('Aprovar Plano de Execucao | SIGS ',outputs('cmp_NumeroSIGS'))\\r\\n\",\"WebhookApprovalCreationInput/assignedTo\":\"gustavovi@empresa.com.br\",\"WebhookApprovalCreationInput/details\":\"Nº SIGS: @{outputs('cmp_NumeroSIGS')}\\nUnidade: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/unidade/value']}\\nServiço: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/descricao_servico/value']}\\nEmpresa: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']}\\nParecer da análise de IA: @{variables('varTextoParecer')}\",\"WebhookApprovalCreationInput/itemLink\":\"@triggerBody()?['{Link}']\",\"WebhookApprovalCreationInput/itemLinkDescription\":\"ANEXO I\",\"WebhookApprovalCreationInput/enableNotifications\":true,\"WebhookApprovalCreationInput/enableReassignment\":true},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_approvals\",\"operationId\":\"StartAndWaitForAnApproval\",\"connectionName\":\"shared_approvals\"}}}"
+      "wdl_fragment_json": "{\"metadata\":{\"operationMetadataId\":\"74b99ded-3ee9-4ac5-920e-7d625527648b\"},\"type\":\"OpenApiConnectionWebhook\",\"inputs\":{\"parameters\":{\"approvalType\":\"Basic\",\"WebhookApprovalCreationInput/title\":\"@concat('Aprovar Plano de Execucao | SIGS ',outputs('cmp_NumeroSIGS'))\\r\\n\",\"WebhookApprovalCreationInput/assignedTo\":\"notificacoes@empresa.com.br\",\"WebhookApprovalCreationInput/details\":\"Nº SIGS: @{outputs('cmp_NumeroSIGS')}\\nUnidade: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/unidade/value']}\\nServiço: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/descricao_servico/value']}\\nEmpresa: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']}\\nParecer da análise de IA: @{variables('varTextoParecer')}\",\"WebhookApprovalCreationInput/itemLink\":\"@triggerBody()?['{Link}']\",\"WebhookApprovalCreationInput/itemLinkDescription\":\"ANEXO I\",\"WebhookApprovalCreationInput/enableNotifications\":true,\"WebhookApprovalCreationInput/enableReassignment\":true},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_approvals\",\"operationId\":\"StartAndWaitForAnApproval\",\"connectionName\":\"shared_approvals\"}}}"
     },
     {
       "node_id": "Cond_Aprovado",
@@ -357,7 +357,7 @@
       "connector_id": "shared_sharepointonline",
       "operation_id": "PostItem",
       "summary": "[AGENT_NODE] Criar Servico SIGS (shared_sharepointonline::PostItem) | Table/List: daa0768e-92ae-4043-9f15-d52fc0e7422a",
-      "wdl_fragment_json": "{\"metadata\":{\"operationMetadataId\":\"671518ab-8e7a-404d-8a49-375df940fcd4\"},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"dataset\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"table\":\"daa0768e-92ae-4043-9f15-d52fc0e7422a\",\"item/Title\":\"@outputs('cmp_NumeroSIGS')\",\"item/field_1\":\"@outputs('cmp_NumeroSIGS')\",\"item/field_2\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/unidade/value']\",\"item/field_3\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/descricao_servico/value']\",\"item/field_4\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']\",\"item/field_8\":[{\"Claims\":\"gustavovi@empresa.com.br\"}],\"item/field_9\":\"@utcNow()\",\"item/field_12\":0,\"item/TipoConfigGatilho/Value\":\"Manual\",\"item/TarefasGeradas\":0,\"item/TarefasConcluidas\":0},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_sharepointonline\",\"operationId\":\"PostItem\",\"connectionName\":\"shared_sharepointonline\"}}}"
+      "wdl_fragment_json": "{\"metadata\":{\"operationMetadataId\":\"671518ab-8e7a-404d-8a49-375df940fcd4\"},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"dataset\":\"https://contoso.sharepoint.com/teams/SSMAS-InspeeseRequisitosLegaisunidade_op\",\"table\":\"daa0768e-92ae-4043-9f15-d52fc0e7422a\",\"item/Title\":\"@outputs('cmp_NumeroSIGS')\",\"item/field_1\":\"@outputs('cmp_NumeroSIGS')\",\"item/field_2\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/unidade/value']\",\"item/field_3\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/descricao_servico/value']\",\"item/field_4\":\"@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']\",\"item/field_8\":[{\"Claims\":\"notificacoes@empresa.com.br\"}],\"item/field_9\":\"@utcNow()\",\"item/field_12\":0,\"item/TipoConfigGatilho/Value\":\"Manual\",\"item/TarefasGeradas\":0,\"item/TarefasConcluidas\":0},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_sharepointonline\",\"operationId\":\"PostItem\",\"connectionName\":\"shared_sharepointonline\"}}}"
     },
     {
       "node_id": "Entregar_Plano_Para_Entrada",
@@ -387,7 +387,7 @@
       "connector_id": "shared_office365",
       "operation_id": "SendEmailV2",
       "summary": "[ACTION] Avisar Plano Aprovado (shared_office365::SendEmailV2) | Subject: @concat('Plano aprovado e serviço criado | SIGS ',outputs('cmp_NumeroSIGS'))",
-      "wdl_fragment_json": "{\"runAfter\":{\"Redigir_aprovado\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"emailMessage/To\":\"emitentesdept-UNIDADE_OP@empresa.com.br\",\"emailMessage/Subject\":\"@concat('Plano aprovado e serviço criado | SIGS ',outputs('cmp_NumeroSIGS'))\",\"emailMessage/Body\":\"<p class=\\\"editor-paragraph\\\">@{outputs('Redigir_aprovado')}</p>\",\"emailMessage/Importance\":\"High\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"SendEmailV2\",\"connectionName\":\"shared_office365\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Redigir_aprovado\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"emailMessage/To\":\"notificacoes@empresa.com.br\",\"emailMessage/Subject\":\"@concat('Plano aprovado e serviço criado | SIGS ',outputs('cmp_NumeroSIGS'))\",\"emailMessage/Body\":\"<p class=\\\"editor-paragraph\\\">@{outputs('Redigir_aprovado')}</p>\",\"emailMessage/Importance\":\"High\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"SendEmailV2\",\"connectionName\":\"shared_office365\"}}}"
     },
     {
       "node_id": "Redigir_aprovado",
@@ -427,7 +427,7 @@
       "connector_id": "shared_office365",
       "operation_id": "SendEmailV2",
       "summary": "[ACTION] Avisar Plano Rejeitado (shared_office365::SendEmailV2) | Subject: @concat('Plano rejeitado | SIGS ',outputs('cmp_NumeroSIGS'))",
-      "wdl_fragment_json": "{\"runAfter\":{\"Redigir_rejeitado\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"emailMessage/To\":\"emitentesdept-UNIDADE_OP@empresa.com.br\",\"emailMessage/Subject\":\"@concat('Plano rejeitado | SIGS ',outputs('cmp_NumeroSIGS'))\",\"emailMessage/Body\":\"@outputs('Redigir_rejeitado')\",\"emailMessage/Importance\":\"High\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"SendEmailV2\",\"connectionName\":\"shared_office365\"}}}"
+      "wdl_fragment_json": "{\"runAfter\":{\"Redigir_rejeitado\":[\"Succeeded\"]},\"type\":\"OpenApiConnection\",\"inputs\":{\"parameters\":{\"emailMessage/To\":\"notificacoes@empresa.com.br\",\"emailMessage/Subject\":\"@concat('Plano rejeitado | SIGS ',outputs('cmp_NumeroSIGS'))\",\"emailMessage/Body\":\"@outputs('Redigir_rejeitado')\",\"emailMessage/Importance\":\"High\"},\"host\":{\"apiId\":\"/providers/Microsoft.PowerApps/apis/shared_office365\",\"operationId\":\"SendEmailV2\",\"connectionName\":\"shared_office365\"}}}"
     },
     {
       "node_id": "Redigir_rejeitado",
@@ -1241,7 +1241,7 @@
                           "parameters": {
                             "approvalType": "Basic",
                             "WebhookApprovalCreationInput/title": "@concat('Aprovar Plano de Execucao | SIGS ',outputs('cmp_NumeroSIGS'))\r\n",
-                            "WebhookApprovalCreationInput/assignedTo": "gustavovi@empresa.com.br",
+                            "WebhookApprovalCreationInput/assignedTo": "notificacoes@empresa.com.br",
                             "WebhookApprovalCreationInput/details": "Nº SIGS: @{outputs('cmp_NumeroSIGS')}\nUnidade: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/unidade/value']}\nServiço: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/descricao_servico/value']}\nEmpresa: @{outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']}\nParecer da análise de IA: @{variables('varTextoParecer')}",
                             "WebhookApprovalCreationInput/itemLink": "@triggerBody()?['{Link}']",
                             "WebhookApprovalCreationInput/itemLinkDescription": "ANEXO I",
@@ -1293,7 +1293,7 @@
                                     "item/field_4": "@outputs('Processar_documentos')?['body/responsev2/predictionOutput/labels/empresa_executante/value']",
                                     "item/field_8": [
                                       {
-                                        "Claims": "gustavovi@empresa.com.br"
+                                        "Claims": "notificacoes@empresa.com.br"
                                       }
                                     ],
                                     "item/field_9": "@utcNow()",
@@ -1350,7 +1350,7 @@
                                     "type": "OpenApiConnection",
                                     "inputs": {
                                       "parameters": {
-                                        "emailMessage/To": "emitentesdept-UNIDADE_OP@empresa.com.br",
+                                        "emailMessage/To": "notificacoes@empresa.com.br",
                                         "emailMessage/Subject": "@concat('Plano aprovado e serviço criado | SIGS ',outputs('cmp_NumeroSIGS'))",
                                         "emailMessage/Body": "<p class=\"editor-paragraph\">@{outputs('Redigir_aprovado')}</p>",
                                         "emailMessage/Importance": "High"
@@ -1429,7 +1429,7 @@
                                   "type": "OpenApiConnection",
                                   "inputs": {
                                     "parameters": {
-                                      "emailMessage/To": "emitentesdept-UNIDADE_OP@empresa.com.br",
+                                      "emailMessage/To": "notificacoes@empresa.com.br",
                                       "emailMessage/Subject": "@concat('Plano rejeitado | SIGS ',outputs('cmp_NumeroSIGS'))",
                                       "emailMessage/Body": "@outputs('Redigir_rejeitado')",
                                       "emailMessage/Importance": "High"
