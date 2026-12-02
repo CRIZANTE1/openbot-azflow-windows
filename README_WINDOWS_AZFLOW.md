@@ -5,13 +5,13 @@
 **Agente Único Open-Source para Criação, Validação em Grafo SQLite e Publicação de Fluxos no Azure & Power Platform (Windows 10 22H2+ / Windows 11 x64)**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
-[![Windows x64](https://img.shields.io/badge/Windows-10_22H2%2B_%7C_11_x64-0078D6?logo=windows)](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow)
+[![Windows x64](https://img.shields.io/badge/Windows-10_22H2%2B_%7C_11_x64-0078D6?logo=windows)](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v2.1.0-azflow)
 [![Local AI: Gemma 4 E2B](https://img.shields.io/badge/Modelo_Local-Gemma_4_E2B_127.0.0.1:8080-10b981)](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF)
 [![SQLite Flow Graph](https://img.shields.io/badge/SQLite_Graph-40_Fluxos_%7C_995_N%C3%B3s_%7C_982_Arestas-3b82f6)](./resources/flow-scripts/az-flows-graph-catalog.json)
 [![Skills: Lazy + Re-Trigger](https://img.shields.io/badge/Skills_Sob_Demanda-0_no_Boot_%7C_18_Indexadas-8b5cf6)](./resources/flow-skills/index.json)
 [![LGPD Compliant](https://img.shields.io/badge/LGPD-Lei_13.709%2F2018_%7C_100%25_Local-10b981)](./src/backend/flow-bot/flow-lgpd-and-setup.ts)
 
-[**📥 Baixar Instalador Windows (`.exe`)**](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow) • [**📘 Arquitetura Detalhada**](./README_WINDOWS_AZFLOW.md) • [**📜 Licença Apache 2.0**](./LICENSE)
+[**📥 Baixar Instalador Windows (`.exe`)**](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v2.1.0-azflow) • [**📘 Arquitetura Detalhada**](./README_WINDOWS_AZFLOW.md) • [**📜 Licença Apache 2.0**](./LICENSE)
 
 </div>
 
@@ -48,19 +48,19 @@ Diferente de assistentes genéricos, o **OpenBot AzFlow** opera sob **6 pilares 
 
 ---
 
-## 📥 Download Direto — GitHub Releases (`v1.1.0-azflow`)
+## 📥 Download Direto — GitHub Releases (`v2.1.0-azflow`)
 
 Baixe os binários prontos para **Windows 10 (Versão 22H2 / Build 19045+) e Windows 11 (64-bit)** na página oficial de Releases:
 
-👉 **[https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow)**
+👉 **[https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v2.1.0-azflow](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v2.1.0-azflow)**
 
 | Arquivo | Tamanho | Descrição |
 | :--- | :--- | :--- |
-| **[`OpenBot-AzFlow-Windows-Setup-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Setup-x64.exe)** | `112 MB` | **Instalador Executável Windows x64:** Apresenta o termo LGPD, barra de progresso visual (Etapas 1 a 6), instala automaticamente o `llama-server.exe` (Vulkan), baixa o modelo `gemma-4-E2B-it-Q4_0.gguf`, inicia o servidor em `127.0.0.1:8080` e provisiona o banco SQLite local. |
-| **[`azflow-cli-win-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/azflow-cli-win-x64.exe)** | `112 MB` | **CLI & Servidor MCP Standalone Windows x64:** Binário único contendo os 40 fluxos em grafo, 18 skills sob demanda, 8 blocos modulares, Guardrails e filtro LGPD. |
-| **[`OpenBot-AzFlow-Windows-Portable-x64.zip`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Portable-x64.zip)** | `1.2 MB` | **Pacote Portátil Completo:** Código-fonte, scripts PowerShell, catálogo dos 40 fluxos, 18 skills e banco SQLite pré-populado. |
-| **[`az-flow-graph.db`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/az-flow-graph.db)** | `1.8 MB` | **Banco SQLite 3 (WAL):** Pré-populado com as 6 tabelas do Grafo (`40 fluxos`, `995 nós`, `982 arestas`, `18 skills`, `8 blocos`). |
-| **[`SHA256SUMS.txt`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/SHA256SUMS.txt)** | `380 B` | Checksums SHA-256 para validação criptográfica dos artefatos. |
+| **[`OpenBot-AzFlow-Windows-Setup-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v2.1.0-azflow/OpenBot-AzFlow-Windows-Setup-x64.exe)** | `112 MB` | **Instalador Executável Windows x64:** Apresenta o termo LGPD, barra de progresso visual (Etapas 1 a 6), instala automaticamente o `llama-server.exe` (Vulkan), baixa o modelo `gemma-4-E2B-it-Q4_0.gguf`, inicia o servidor em `127.0.0.1:8080` e provisiona o banco SQLite local. |
+| **[`azflow-cli-win-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v2.1.0-azflow/azflow-cli-win-x64.exe)** | `112 MB` | **CLI & Servidor MCP Standalone Windows x64:** Binário único contendo os 40 fluxos em grafo, 18 skills sob demanda, 8 blocos modulares, Guardrails e filtro LGPD. |
+| **[`OpenBot-AzFlow-Windows-Portable-x64.zip`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v2.1.0-azflow/OpenBot-AzFlow-Windows-Portable-x64.zip)** | `1.2 MB` | **Pacote Portátil Completo:** Código-fonte, scripts PowerShell, catálogo dos 40 fluxos, 18 skills e banco SQLite pré-populado. |
+| **[`az-flow-graph.db`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v2.1.0-azflow/az-flow-graph.db)** | `1.8 MB` | **Banco SQLite 3 (WAL):** Pré-populado com as 6 tabelas do Grafo (`40 fluxos`, `995 nós`, `982 arestas`, `18 skills`, `8 blocos`). |
+| **[`SHA256SUMS.txt`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v2.1.0-azflow/SHA256SUMS.txt)** | `380 B` | Checksums SHA-256 para validação criptográfica dos artefatos. |
 
 ---
 
