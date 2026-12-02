@@ -20,7 +20,7 @@ describe("LocalFlowBotBanner", () => {
     render(() => <LocalFlowBotBanner />);
     const banner = screen.getByRole("region", { name: "Modo Modelo Local Pré-Configurado AzFlow" });
     expect(banner.textContent).toContain(
-      "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434) • Agente Único: Arquiteto de Fluxos Azure • 40 Fluxos em Grafo SQLite • 18 Skills Sob Demanda",
+      "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Gemma 4 E2B • 127.0.0.1:8080) • Agente Único: Arquiteto de Fluxos Azure • 40 Fluxos em Grafo SQLite • 18 Skills Sob Demanda",
     );
     expect(banner.textContent).toContain("Guardrails: Ativos | Novos Agentes/MCPs: Bloqueados | Fluxos > 8 nós: Opção API");
   });

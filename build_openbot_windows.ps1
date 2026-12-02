@@ -1,19 +1,19 @@
 <#
 .SYNOPSIS
-    OpenBot Windows 10 22H2+ / Windows 11 (x64) Single-Agent AzFlow Builder & Local Ollama Provisioner
+    OpenBot Windows 10 22H2+ / Windows 11 (x64) Single-Agent AzFlow Builder & Local Gemma 4 E2B IT Provisioner
 .DESCRIPTION
     1. Validates Windows 64-bit OS (Build 19045+ / Windows 10 22H2 or Windows 11 x64).
-    2. Checks and configures Ollama for Windows (http://127.0.0.1:11434/v1) and pulls the default lightweight local model (qwen2.5-coder:1.5b).
+    2. Automatically installs llama-server.exe (Vulkan) and downloads Gemma 4 E2B IT (gemma-4-E2B-it-Q4_0.gguf), starting http://127.0.0.1:8080/v1.
     3. Checks Azure CLI (az version) for on-demand enterprise authentication.
     4. Initializes the local SQLite graph database (az-flow-graph.db) with 40 real graph flows (995 nodes, 982 edges) and 18 on-demand skills via node resources/cli/azflow-cli.mjs status.
-    5. Sets VITE_OPENBOT_AZFLOW_MODE=1 and builds the NSIS x64 .exe installer (bun run dist:win / electron-builder --win nsis --x64 --publish never).
+    5. Sets VITE_OPENBOT_AZFLOW_MODE=1 and builds the unified Windows x64 executable (dist/release/OpenBot-AzFlow-Windows-Setup-x64.exe).
 #>
 
 [CmdletBinding()]
 param(
-    [string]$OllamaModel = "qwen2.5-coder:1.5b",
-    [string]$OllamaEndpoint = "http://127.0.0.1:11434/v1",
-    [switch]$SkipOllamaPull,
+    [string]$LocalModel = "gemma-4-E2B-it",
+    [string]$LocalEndpoint = "http://127.0.0.1:8080/v1",
+    [switch]$SkipModelPull,
     [switch]$SkipInstallerBuild
 )
 
@@ -37,7 +37,7 @@ function Write-Warn([string]$Message) {
 # 0. Termo de Conformidade LGPD (Lei 13.709/2018) & Feedback Visual
 # ------------------------------------------------------------------------------
 Write-Progress -Activity "OpenBot AzFlow Windows Setup" -Status "1/5 - Validando Conformidade LGPD (Processamento 100% Local & Zero Telemetria)" -PercentComplete 10
-Write-Step "[LGPD - Lei 13.709/2018] Modo Privacy-by-Design ativo: Processamento 100% local via SQLite e Ollama loopback (127.0.0.1:11434). Zero telemetria externa."
+Write-Step "[LGPD - Lei 13.709/2018] Modo Privacy-by-Design ativo: Processamento 100% local via SQLite e Gemma 4 E2B IT loopback (127.0.0.1:8080). Zero telemetria externa."
 
 # ------------------------------------------------------------------------------
 # 1. Verify Windows OS Version (Build 19045+ / 64-bit)
@@ -56,61 +56,47 @@ if ($OsVersion.Build -lt 19045) {
 }
 
 # ------------------------------------------------------------------------------
-# 2. Verify / Configure Ollama Local Runtime (http://127.0.0.1:11434/v1)
+# 2. Verify / Auto-Install Gemma 4 E2B IT Local Runtime (http://127.0.0.1:8080/v1)
 # ------------------------------------------------------------------------------
-Write-Step "Verificando Ollama para Windows em $OllamaEndpoint..."
-$env:OLLAMA_HOST = "127.0.0.1:11434"
-$env:OPENBOT_LOCAL_LLM_BASE_URL = $OllamaEndpoint
-$env:OPENBOT_LOCAL_LLM_MODEL = $OllamaModel
+Write-Step "Verificando motor local Gemma 4 E2B IT (llama-server Vulkan) em $LocalEndpoint..."
+$env:OPENBOT_LOCAL_LLM_BASE_URL = $LocalEndpoint
+$env:OPENBOT_LOCAL_LLM_MODEL = $LocalModel
 
-$OllamaCmd = Get-Command "ollama" -ErrorAction SilentlyContinue
-if (-not $OllamaCmd) {
-    $LocalOllamaPath = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
-    if (Test-Path -LiteralPath $LocalOllamaPath) {
-        $env:PATH = "$(Split-Path -Parent $LocalOllamaPath);$env:PATH"
-        $OllamaCmd = Get-Command "ollama" -ErrorAction SilentlyContinue
-    }
+$GemmaRoot = Join-Path $env:USERPROFILE ".openbot\gemma-vulkan"
+$BinDir = Join-Path $GemmaRoot "bin"
+$ModelsDir = Join-Path $GemmaRoot "models"
+$ServerExe = Join-Path $BinDir "llama-server.exe"
+$ModelPath = Join-Path $ModelsDir "gemma-4-E2B-it-Q4_0.gguf"
+$LogFile = Join-Path $GemmaRoot "llama-server.log"
+
+New-Item -ItemType Directory -Path $BinDir -Force | Out-Null
+New-Item -ItemType Directory -Path $ModelsDir -Force | Out-Null
+
+if (-not (Test-Path -LiteralPath $ServerExe)) {
+    $LlamaZipUrl = "https://github.com/ggml-org/llama.cpp/releases/download/b12924/llama-b12924-bin-win-vulkan-x64.zip"
+    $LlamaZipPath = Join-Path $env:TEMP "llama-win-vulkan-x64.zip"
+    Write-Step "llama-server.exe nao encontrado. Baixando runtime Vulkan oficial ($LlamaZipUrl)..."
+    Invoke-WebRequest -Uri $LlamaZipUrl -OutFile $LlamaZipPath -UseBasicParsing
+    Expand-Archive -LiteralPath $LlamaZipPath -DestinationPath $BinDir -Force
 }
+Write-Ok "Motor llama-server pronto: $ServerExe"
 
-if (-not $OllamaCmd) {
-    Write-Step "Ollama nao detectado na maquina. Instalando Ollama para Windows automaticamente..."
-    $WingetCmd = Get-Command "winget" -ErrorAction SilentlyContinue
-    if ($WingetCmd) {
-        Write-Step "Instalando via Winget (winget install --id Ollama.Ollama --silent)..."
-        & winget install --id Ollama.Ollama -e --silent --accept-package-agreements --accept-source-agreements
-    }
-    $LocalOllamaPath = Join-Path $env:LOCALAPPDATA "Programs\Ollama\ollama.exe"
-    if (-not (Test-Path -LiteralPath $LocalOllamaPath)) {
-        $SetupInstaller = Join-Path $env:TEMP "OllamaSetup.exe"
-        Write-Step "Baixando instalador oficial https://ollama.com/download/OllamaSetup.exe ..."
-        Invoke-WebRequest -Uri "https://ollama.com/download/OllamaSetup.exe" -OutFile $SetupInstaller -UseBasicParsing
-        Write-Step "Executando instalacao silenciosa (OllamaSetup.exe /SILENT /NORESTART)..."
-        Start-Process -FilePath $SetupInstaller -ArgumentList "/SILENT", "/NORESTART" -Wait
-    }
-    if (Test-Path -LiteralPath $LocalOllamaPath) {
-        $env:PATH = "$(Split-Path -Parent $LocalOllamaPath);$env:PATH"
-        $OllamaCmd = Get-Command "ollama" -ErrorAction SilentlyContinue
-    }
+if (-not $SkipModelPull -and (-not (Test-Path -LiteralPath $ModelPath) -or (Get-Item -LiteralPath $ModelPath).Length -lt 2000000000)) {
+    $ModelUrl = "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf"
+    Write-Step "Baixando automaticamente os pesos quantizados Gemma 4 E2B IT ($ModelUrl)..."
+    Invoke-WebRequest -Uri $ModelUrl -OutFile $ModelPath -UseBasicParsing
 }
-
-if ($OllamaCmd) {
-    Write-Ok "Ollama CLI pronto: $($OllamaCmd.Source)"
+if (Test-Path -LiteralPath $ModelPath) {
+    Write-Ok "Pesos Gemma 4 E2B IT verificados: $ModelPath"
     try {
-        $null = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -Method Get -TimeoutSec 3
-        Write-Ok "Servidor Ollama ativo em http://127.0.0.1:11434"
+        $null = Invoke-RestMethod -Uri "http://127.0.0.1:8080/health" -Method Get -TimeoutSec 2
+        Write-Ok "Servidor Gemma 4 E2B IT ativo em http://127.0.0.1:8080/v1"
     } catch {
-        Write-Step "Iniciando servico Ollama em background (ollama serve)..."
-        Start-Process -FilePath $OllamaCmd.Source -ArgumentList "serve" -WindowStyle Hidden
+        Write-Step "Iniciando llama-server (Gemma 4 E2B IT) em background na porta 8080..."
+        $ArgsList = "-m `"$ModelPath`" --alias gemma-4-E2B-it -fa on --no-warmup -c 4096 -t 6 --host 127.0.0.1 --port 8080 --log-file `"$LogFile`""
+        Start-Process -FilePath $ServerExe -ArgumentList $ArgsList -WorkingDirectory $BinDir -WindowStyle Hidden | Out-Null
         Start-Sleep -Seconds 3
     }
-
-    if (-not $SkipOllamaPull) {
-        Write-Step "Baixando automaticamente o modelo local ultra-leve padrao ($OllamaModel)..."
-        & ollama pull $OllamaModel
-        Write-Ok "Modelo local '$OllamaModel' instalado e pronto para inferencia local."
-    }
-} else {
-    throw "Falha ao instalar o Ollama automaticamente. Verifique sua conexao com a internet."
 }
 
 # ------------------------------------------------------------------------------
@@ -166,12 +152,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot "node_modules"))) {
     & bun install --ignore-scripts
 }
 
-Write-Step "Executando empacotamento NSIS x64 (bun run dist:win / electron-builder --win nsis --x64 --publish never)..."
-& bun run dist:win
-if ($LASTEXITCODE -ne 0) {
-    Write-Warn "bun run dist:win retornou codigo $LASTEXITCODE; executando fallback direto electron-vite build + electron-builder --win nsis --x64 --publish never..."
-    & bun run build
-    & bunx electron-builder --win nsis --x64 --publish never
-}
+Write-Step "Compilando executavel Windows x64 unificado (bun run build:exe)..."
+& bun run build:exe
 
-Write-Ok "Build Windows x64 concluido! Instalador NSIS (.exe) disponivel em: $(Join-Path $RepoRoot 'dist')"
+Write-Ok "Build Windows x64 concluido! Instalador unificado (.exe) disponivel em: $(Join-Path $RepoRoot 'dist\release\OpenBot-AzFlow-Windows-Setup-x64.exe')"

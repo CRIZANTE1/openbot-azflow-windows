@@ -43,16 +43,19 @@ export interface AzFlowBotSingleAgentLock {
 }
 
 export interface AzFlowBotLocalModelConfig {
-  readonly providerId: "ollama-local";
-  readonly baseUrl: "http://127.0.0.1:11434/v1";
-  readonly defaultModel: "qwen2.5-coder:1.5b";
-  readonly fallbackModel: "gemma2:2b";
+  readonly providerId: "local-gemma";
+  readonly baseUrl: "http://127.0.0.1:8080/v1";
+  readonly defaultModel: "gemma-4-E2B-it";
+  readonly modelFile: "gemma-4-E2B-it-Q4_0.gguf";
+  readonly fallbackModel: "gemma-4-E2B-it";
+  readonly runtimeBackend: "llama.cpp Vulkan (GPU)";
+  readonly runtimeDir: string;
   readonly temperature: 0.0;
   readonly windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit";
   readonly autoInstallOnWindows: true;
   readonly autoPullModelOnBoot: true;
-  readonly installerUrl: "https://ollama.com/download/OllamaSetup.exe";
-  readonly wingetPackageId: "Ollama.Ollama";
+  readonly installerUrl: "https://github.com/ggml-org/llama.cpp/releases/download/b12924/llama-b12924-bin-win-vulkan-x64.zip";
+  readonly modelDownloadUrl: "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf";
 }
 
 export interface AzFlowBotSkillsPolicy {
@@ -84,7 +87,7 @@ export interface AzFlowBotConfig {
 export const AZ_FLOW_BOT_CONFIG: AzFlowBotConfig = Object.freeze({
   preconfiguredLocalModel: true,
   executionModeBanner:
-    "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434) • Agente Único de Fluxos Azure • 40 Fluxos em Grafo SQL • 18 Skills Sob Demanda",
+    "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Gemma 4 E2B • 127.0.0.1:8080) • Agente Único de Fluxos Azure • 40 Fluxos em Grafo SQL • 18 Skills Sob Demanda",
   singleAgentLock: Object.freeze({
     enabled: true,
     agentId: "az-flow-architect",
@@ -94,16 +97,19 @@ export const AZ_FLOW_BOT_CONFIG: AzFlowBotConfig = Object.freeze({
     requireAppLogin: false
   }),
   localModel: Object.freeze({
-    providerId: "ollama-local",
-    baseUrl: "http://127.0.0.1:11434/v1",
-    defaultModel: "qwen2.5-coder:1.5b",
-    fallbackModel: "gemma2:2b",
+    providerId: "local-gemma",
+    baseUrl: "http://127.0.0.1:8080/v1",
+    defaultModel: "gemma-4-E2B-it",
+    modelFile: "gemma-4-E2B-it-Q4_0.gguf",
+    fallbackModel: "gemma-4-E2B-it",
+    runtimeBackend: "llama.cpp Vulkan (GPU)",
+    runtimeDir: path.join(os.homedir(), ".openbot", "gemma-vulkan"),
     temperature: 0.0,
     windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit",
     autoInstallOnWindows: true,
     autoPullModelOnBoot: true,
-    installerUrl: "https://ollama.com/download/OllamaSetup.exe",
-    wingetPackageId: "Ollama.Ollama"
+    installerUrl: "https://github.com/ggml-org/llama.cpp/releases/download/b12924/llama-b12924-bin-win-vulkan-x64.zip",
+    modelDownloadUrl: "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf"
   }),
   skillsPolicy: Object.freeze({
     preloadOnBoot: false,
@@ -132,14 +138,18 @@ export interface HardwareProfileInput {
 }
 
 export interface SelectedModelRecommendation {
-  recommendedModel: "qwen2.5-coder:1.5b" | "qwen2.5-coder:3b";
-  fallbackModel: "qwen2.5-coder:1.5b";
+  recommendedModel: "gemma-4-E2B-it";
+  modelFile: "gemma-4-E2B-it-Q4_0.gguf";
+  endpoint: "http://127.0.0.1:8080/v1";
+  fallbackModel: "gemma-4-E2B-it";
+  recommendedContextSize: 4096 | 2048;
+  recommendedThreads: 6 | 4;
   detectedRamGb: number;
   tierReason: string;
 }
 
 /**
- * Seleciona automaticamente o melhor modelo local ultra-leve do Ollama conforme
+ * Seleciona automaticamente o perfil ideal do Gemma 4 E2B IT (llama-server Vulkan) conforme
  * a memória RAM e placa de vídeo da máquina Windows do usuário.
  */
 export function selectOptimalLocalModelForHardware(
@@ -151,17 +161,25 @@ export function selectOptimalLocalModelForHardware(
 
   if (ramGb >= 14 || hasGpu) {
     return {
-      recommendedModel: "qwen2.5-coder:3b",
-      fallbackModel: "qwen2.5-coder:1.5b",
+      recommendedModel: "gemma-4-E2B-it",
+      modelFile: "gemma-4-E2B-it-Q4_0.gguf",
+      endpoint: "http://127.0.0.1:8080/v1",
+      fallbackModel: "gemma-4-E2B-it",
+      recommendedContextSize: 4096,
+      recommendedThreads: 6,
       detectedRamGb: ramGb,
-      tierReason: `Hardware com ${ramGb} GB RAM${hasGpu ? " + GPU dedicada" : ""} detectado: modelo local 'qwen2.5-coder:3b' selecionado para máxima precisão em expressões Power Automate.`
+      tierReason: `Hardware com ${ramGb} GB RAM${hasGpu ? " + GPU dedicada" : ""} detectado: Gemma 4 E2B IT (Q4_0 Vulkan, ctx 4096) selecionado para máxima velocidade e precisão.`
     };
   }
 
   return {
-    recommendedModel: "qwen2.5-coder:1.5b",
-    fallbackModel: "qwen2.5-coder:1.5b",
+    recommendedModel: "gemma-4-E2B-it",
+    modelFile: "gemma-4-E2B-it-Q4_0.gguf",
+    endpoint: "http://127.0.0.1:8080/v1",
+    fallbackModel: "gemma-4-E2B-it",
+    recommendedContextSize: 2048,
+    recommendedThreads: 4,
     detectedRamGb: ramGb,
-    tierReason: `Hardware com ${ramGb} GB RAM detectado: modelo ultra-leve 'qwen2.5-coder:1.5b' (~980 MB) selecionado para execução rápida sem travar o sistema.`
+    tierReason: `Hardware com ${ramGb} GB RAM detectado: Gemma 4 E2B IT (Q4_0 Vulkan, ctx 2048) selecionado para execução enxuta sem pressionar memória.`
   };
 }

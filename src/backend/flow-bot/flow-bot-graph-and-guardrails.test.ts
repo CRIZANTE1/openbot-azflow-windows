@@ -42,12 +42,13 @@ function collectAllFiles(dir: string): string[] {
 }
 
 describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Graph, 18 Lazy Skills & Guardrails", () => {
-  it("1. enforces explicit pre-configured Local Model (ollama-local) and Single-Agent Lock without login", () => {
+  it("1. enforces explicit pre-configured Local Model (local-gemma 127.0.0.1:8080) and Single-Agent Lock without login", () => {
     const cfg = getAzFlowBotConfig();
     expect(cfg.preconfiguredLocalModel).toBe(true);
     expect(cfg.executionModeBanner).toContain("MODELO LOCAL PRÉ-CONFIGURADO");
-    expect(cfg.localModel.providerId).toBe("ollama-local");
-    expect(cfg.localModel.baseUrl).toBe("http://127.0.0.1:11434/v1");
+    expect(cfg.localModel.providerId).toBe("local-gemma");
+    expect(cfg.localModel.baseUrl).toBe("http://127.0.0.1:8080/v1");
+    expect(cfg.localModel.defaultModel).toBe("gemma-4-E2B-it");
     expect(cfg.localModel.windowsMinVersion).toContain("Windows 10 22H2");
     expect(cfg.singleAgentLock.enabled).toBe(true);
     expect(cfg.singleAgentLock.agentId).toBe("az-flow-architect");

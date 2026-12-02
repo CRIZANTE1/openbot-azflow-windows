@@ -61,8 +61,8 @@ node "$AZFLOW_CLI" status
 
 export VITE_OPENBOT_AZFLOW_MODE=1
 export OPENBOT_AZFLOW_LOCKED_MODE=1
-export OPENBOT_LOCAL_LLM_BASE_URL="http://127.0.0.1:11434/v1"
-export OPENBOT_LOCAL_LLM_MODEL="qwen2.5-coder:1.5b"
+export OPENBOT_LOCAL_LLM_BASE_URL="http://127.0.0.1:8080/v1"
+export OPENBOT_LOCAL_LLM_MODEL="gemma-4-E2B-it"
 
 if [[ "$PACKAGE_WIN" == "1" ]]; then
   log "Building Electron bundles with VITE_OPENBOT_AZFLOW_MODE=1 and packaging Windows x64..."

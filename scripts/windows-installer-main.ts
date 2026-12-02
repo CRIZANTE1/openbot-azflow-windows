@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * OpenBot AzFlow Windows Setup & Unified CLI (x64) — v2.0.0-azflow
+ * OpenBot AzFlow Windows Setup & Unified CLI (x64) — v2.1.0-azflow
  * Unified Single Binary (OpenBot-AzFlow-Windows-Setup-x64.exe):
  * - Interactive Windows GUI Installer (System.Windows.Forms LGPD Consent + Progress + Desktop .lnk Shortcut)
- * - Hardware-Adaptive Local Model Selection (qwen2.5-coder:1.5b on 8GB RAM / qwen2.5-coder:3b on 16GB+ RAM)
- * - Built-in CLI & Dry-Run Sandbox (<status|flows|graph|skills|skill|blocks|dry-run|oauth-url|resolve-connections|guardrail|lgpd-redact|verify-deploy>)
- * - 100% Local Processing (SQLite + Ollama Loopback 127.0.0.1:11434) & Zero Telemetry (LGPD Lei 13.709/2018)
+ * - Automatic Local Gemma 4 E2B IT (Q4_0 Vulkan) & llama-server.exe Provisioning + Background Auto-Start (127.0.0.1:8080)
+ * - Built-in CLI & Dry-Run Sandbox (<status|llm-check|ask|flows|graph|skills|skill|blocks|dry-run|oauth-url|resolve-connections|guardrail|lgpd-redact|verify-deploy>)
+ * - 100% Local Processing (SQLite + Gemma 4 Loopback 127.0.0.1:8080) & Zero Telemetry (LGPD Lei 13.709/2018)
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,11 +30,15 @@ import {
   verifyDeployPermission
 } from "../src/backend/flow-bot/index.ts";
 
-const VERSION = "2.0.0-azflow";
-const OLLAMA_INSTALLER_URL = "https://ollama.com/download/OllamaSetup.exe";
+const VERSION = "2.1.0-azflow";
+const LLAMA_VULKAN_ZIP_URL = AZ_FLOW_BOT_CONFIG.localModel.installerUrl;
+const GEMMA4_GGUF_URL = AZ_FLOW_BOT_CONFIG.localModel.modelDownloadUrl;
+const MIN_VALID_GGUF_BYTES = 2_000_000_000;
 
 const CLI_SUBCOMMANDS = new Set([
   "status",
+  "llm-check",
+  "ask",
   "flows",
   "graph",
   "skills",
@@ -72,9 +76,9 @@ function showWindowsNativeLgpdDialog(selectedModel: string, totalRamGb: number):
   const psScript = `
 Add-Type -AssemblyName System.Windows.Forms
 $msg = "Bem-vindo ao OpenBot AzFlow Windows (${VERSION})!\\n\\n" +
-       "• Modelo Local Adaptativo Detectado: ${selectedModel} (${totalRamGb} GB RAM)\\n" +
+       "• Modelo Local Pré-Configurado: ${selectedModel} (Gemma 4 E2B IT • ${totalRamGb} GB RAM)\\n" +
        "• Grafo SQLite Embarcado: 40 Fluxos, 995 Nos, 982 Arestas e 18 Skills\\n" +
-       "• Conformidade LGPD (Lei 13.709/2018): Processamento 100% Local (127.0.0.1:11434), Zero Telemetria e Cofre DPAPI.\\n\\n" +
+       "• Conformidade LGPD (Lei 13.709/2018): Processamento 100% Local (127.0.0.1:8080), Zero Telemetria e Cofre DPAPI.\\n\\n" +
        "Deseja confirmar o termo de privacidade LGPD e iniciar a instalacao?"
 $res = [System.Windows.Forms.MessageBox]::Show($msg, "OpenBot AzFlow Windows Setup (x64)", [System.Windows.Forms.MessageBoxButtons]::YesNo, [System.Windows.Forms.MessageBoxIcon]::Information)
 if ($res -eq [System.Windows.Forms.DialogResult]::Yes) { exit 0 } else { exit 1 }
@@ -108,7 +112,161 @@ $Shortcut.Save()
   );
 }
 
-function handleCliCommand(argv: string[]): void {
+function resolveGemmaRuntimePaths() {
+  const runtimeDir = AZ_FLOW_BOT_CONFIG.localModel.runtimeDir;
+  const binDir = path.join(runtimeDir, "bin");
+  const modelsDir = path.join(runtimeDir, "models");
+  const serverExe = path.join(binDir, "llama-server.exe");
+  const modelPath = path.join(modelsDir, AZ_FLOW_BOT_CONFIG.localModel.modelFile);
+  const logFile = path.join(runtimeDir, "llama-server.log");
+  return { runtimeDir, binDir, modelsDir, serverExe, modelPath, logFile };
+}
+
+async function downloadFileWithProgress(url: string, destPath: string, label: string): Promise<void> {
+  fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  console.log(`   -> Baixando ${label}: ${url}`);
+  const t0 = Date.now();
+  const res = await fetch(url, { redirect: "follow" });
+  if (!res.ok || !res.body) {
+    throw new Error(`Falha ao baixar ${label}: HTTP ${res.status} ${res.statusText}`);
+  }
+  const total = Number(res.headers.get("content-length") || 0);
+  let received = 0;
+  let lastLog = Date.now();
+  const partPath = `${destPath}.part`;
+  const fileStream = fs.createWriteStream(partPath);
+  const reader = res.body.getReader();
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    received += value.length;
+    if (!fileStream.write(value)) {
+      await new Promise<void>((resolve) => fileStream.once("drain", () => resolve()));
+    }
+    if (Date.now() - lastLog > 2000) {
+      const mb = (received / 1048576).toFixed(1);
+      const totalMb = total > 0 ? (total / 1048576).toFixed(1) : "?";
+      const pct = total > 0 ? `${Math.round((received / total) * 100)}%` : "";
+      const elapsed = (Date.now() - t0) / 1000;
+      const speed = (received / 1048576 / Math.max(0.1, elapsed)).toFixed(1);
+      console.log(`      [${pct}] ${mb} / ${totalMb} MB (${speed} MB/s)`);
+      lastLog = Date.now();
+    }
+  }
+  await new Promise<void>((resolve) => fileStream.end(() => resolve()));
+  fs.renameSync(partPath, destPath);
+  console.log(`   -> Download concluído em ${((Date.now() - t0) / 1000).toFixed(1)}s: ${destPath}`);
+}
+
+async function ensureLlamaServerBinaryInstalled(): Promise<string> {
+  const { binDir, serverExe } = resolveGemmaRuntimePaths();
+  if (fs.existsSync(serverExe)) {
+    return serverExe;
+  }
+  fs.mkdirSync(binDir, { recursive: true });
+  const zipPath = path.join(os.tmpdir(), "llama-win-vulkan-x64.zip");
+  await downloadFileWithProgress(LLAMA_VULKAN_ZIP_URL, zipPath, "Runtime llama.cpp Vulkan Windows x64");
+  if (process.platform === "win32") {
+    const extractDir = path.join(os.tmpdir(), `llama-extract-${Date.now()}`);
+    fs.mkdirSync(extractDir, { recursive: true });
+    spawnSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-Command",
+        `Expand-Archive -LiteralPath '${zipPath.replace(/'/g, "''")}' -DestinationPath '${extractDir.replace(/'/g, "''")}' -Force`
+      ],
+      { stdio: "inherit" }
+    );
+    const copyRecursive = (srcDir: string) => {
+      for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+        const fullSrc = path.join(srcDir, entry.name);
+        if (entry.isDirectory()) {
+          copyRecursive(fullSrc);
+        } else {
+          fs.copyFileSync(fullSrc, path.join(binDir, entry.name));
+        }
+      }
+    };
+    copyRecursive(extractDir);
+  }
+  return serverExe;
+}
+
+async function ensureGemmaModelWeightsInstalled(): Promise<string> {
+  const { modelPath } = resolveGemmaRuntimePaths();
+  if (fs.existsSync(modelPath) && fs.statSync(modelPath).size >= MIN_VALID_GGUF_BYTES) {
+    return modelPath;
+  }
+  await downloadFileWithProgress(GEMMA4_GGUF_URL, modelPath, "Modelo Local Gemma 4 E2B IT (GGUF Q4_0)");
+  return modelPath;
+}
+
+async function isLocalGemmaOnline(endpoint = AZ_FLOW_BOT_CONFIG.localModel.baseUrl): Promise<boolean> {
+  const rootUrl = endpoint.replace(/\/v1\/?$/, "");
+  try {
+    const res = await fetch(`${rootUrl}/health`, { signal: AbortSignal.timeout(1500) });
+    if (res.ok) return true;
+  } catch {}
+  try {
+    const res = await fetch(`${rootUrl}/v1/models`, { signal: AbortSignal.timeout(1500) });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function ensureLocalGemmaServerStarted(): Promise<boolean> {
+  if (await isLocalGemmaOnline()) return true;
+  const { binDir, serverExe, modelPath, logFile } = resolveGemmaRuntimePaths();
+  if (!fs.existsSync(serverExe) || !fs.existsSync(modelPath)) {
+    return false;
+  }
+  const hw = selectOptimalLocalModelForHardware();
+  try {
+    const child = spawn(
+      serverExe,
+      [
+        "-m",
+        modelPath,
+        "--alias",
+        AZ_FLOW_BOT_CONFIG.localModel.defaultModel,
+        "-fa",
+        "on",
+        "--no-warmup",
+        "-c",
+        String(hw.recommendedContextSize),
+        "-t",
+        String(hw.recommendedThreads),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8080",
+        "--log-file",
+        logFile
+      ],
+      {
+        cwd: binDir,
+        detached: true,
+        stdio: "ignore",
+        windowsHide: true
+      }
+    );
+    child.unref();
+  } catch {
+    return false;
+  }
+  const deadline = Date.now() + 25_000;
+  while (Date.now() < deadline) {
+    if (await isLocalGemmaOnline()) return true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return await isLocalGemmaOnline();
+}
+
+async function handleCliCommand(argv: string[]): Promise<void> {
   const cmd = argv[0] || "status";
   const hardwareProfile = selectOptimalLocalModelForHardware();
 
@@ -138,6 +296,65 @@ function handleCliCommand(argv: string[]): void {
         2
       )
     );
+    return;
+  }
+
+  if (cmd === "llm-check") {
+    if (argv.includes("--ensure")) {
+      await ensureLocalGemmaServerStarted();
+    }
+    const { runtimeDir, serverExe, modelPath } = resolveGemmaRuntimePaths();
+    const online = await isLocalGemmaOnline();
+    console.log(
+      JSON.stringify(
+        {
+          ok: true,
+          provider: AZ_FLOW_BOT_CONFIG.localModel.providerId,
+          endpoint: AZ_FLOW_BOT_CONFIG.localModel.baseUrl,
+          defaultModel: AZ_FLOW_BOT_CONFIG.localModel.defaultModel,
+          modelFile: AZ_FLOW_BOT_CONFIG.localModel.modelFile,
+          online,
+          binaryExists: fs.existsSync(serverExe),
+          modelExists: fs.existsSync(modelPath),
+          runtimeDir
+        },
+        null,
+        2
+      )
+    );
+    return;
+  }
+
+  if (cmd === "ask") {
+    await ensureLocalGemmaServerStarted();
+    const promptText = argv.slice(1).join(" ").trim() || "Explique em 1 frase o papel do Arquiteto de Fluxos Azure.";
+    const endpoint = process.env.OPENBOT_LOCAL_LLM_BASE_URL || AZ_FLOW_BOT_CONFIG.localModel.baseUrl;
+    const model = process.env.OPENBOT_LOCAL_LLM_MODEL || AZ_FLOW_BOT_CONFIG.localModel.defaultModel;
+    const res = await fetch(`${endpoint.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: "system",
+            content: "Você é o Arquiteto de Fluxos Azure do OpenBot AzFlow Windows. Responda de forma objetiva em português do Brasil."
+          },
+          { role: "user", content: promptText }
+        ],
+        chat_template_kwargs: { enable_thinking: false },
+        temperature: 0.0,
+        max_tokens: 256
+      }),
+      signal: AbortSignal.timeout(30_000)
+    });
+    if (!res.ok) {
+      console.error(`Local Gemma HTTP ${res.status}: ${await res.text()}`);
+      process.exit(1);
+    }
+    const data = (await res.json()) as any;
+    const reply = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || "";
+    console.log(JSON.stringify({ ok: true, model, endpoint, reply: String(reply).trim() }, null, 2));
     return;
   }
 
@@ -311,18 +528,18 @@ function handleCliCommand(argv: string[]): void {
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const hardwareProfile = selectOptimalLocalModelForHardware();
-  const OLLAMA_MODEL =
+  const LOCAL_MODEL =
     process.env.OPENBOT_LOCAL_LLM_MODEL || hardwareProfile.recommendedModel;
 
   if (args.length > 0 && CLI_SUBCOMMANDS.has(args[0])) {
-    handleCliCommand(args);
+    await handleCliCommand(args);
     return;
   }
 
   console.log("================================================================================");
   console.log(`  OPENBOT AZFLOW WINDOWS SETUP (${VERSION}) — INSTALADOR + CLI UNIFICADO x64`);
   console.log(
-    `  🟢 Modelo Local Adaptativo (Ollama 127.0.0.1:11434 • ${OLLAMA_MODEL} • ${hardwareProfile.detectedRamGb}GB RAM)`
+    `  🟢 Modelo Local Pré-Configurado (Gemma 4 E2B IT • 127.0.0.1:8080 • ${LOCAL_MODEL} • ${hardwareProfile.detectedRamGb}GB RAM)`
   );
   console.log("  🗄️  Grafo SQLite Local: 40 Fluxos • 995 Nós • 982 Arestas • 18 Skills Lazy");
   console.log("  🛡️  Conformidade LGPD (Lei nº 13.709/2018): 100% Local, Cofre DPAPI & Zero Telemetria");
@@ -340,7 +557,7 @@ async function main(): Promise<void> {
           embeddedNodes: catalogData.total_nodes,
           embeddedEdges: catalogData.total_edges,
           embeddedSkills: skillsIndexData.total_skills,
-          localModel: OLLAMA_MODEL,
+          localModel: LOCAL_MODEL,
           hardwareProfile,
           lgpdCompliant: true
         },
@@ -353,7 +570,7 @@ async function main(): Promise<void> {
 
   if (process.platform === "win32" && !args.includes("--headless")) {
     const consented = showWindowsNativeLgpdDialog(
-      OLLAMA_MODEL,
+      LOCAL_MODEL,
       hardwareProfile.detectedRamGb
     );
     if (!consented) {
@@ -366,14 +583,14 @@ async function main(): Promise<void> {
   renderProgressBar(
     15,
     "Etapa 1/6: Conformidade LGPD (Lei nº 13.709/2018) & Cofre DPAPI",
-    "Processamento 100% local (SQLite + Ollama Loopback 127.0.0.1:11434), Zero Telemetria e Anonimização PII ativa."
+    "Processamento 100% local (SQLite + Gemma 4 Loopback 127.0.0.1:8080), Zero Telemetria e Anonimização PII ativa."
   );
 
   // Etapa 2: Verificação de Sistema Operacional e Hardware Adaptativo
   renderProgressBar(
     30,
     "Etapa 2/6: Detecção de Hardware e Ambiente Windows 64-bit",
-    `Plataforma: ${process.platform} (${process.arch}) | RAM: ${hardwareProfile.detectedRamGb} GB -> Modelo selecionado: ${OLLAMA_MODEL}`
+    `Plataforma: ${process.platform} (${process.arch}) | RAM: ${hardwareProfile.detectedRamGb} GB -> Modelo selecionado: ${LOCAL_MODEL} (ctx ${hardwareProfile.recommendedContextSize})`
   );
 
   // Etapa 3: Provisionamento de Diretórios e Catálogo SQLite Local
@@ -405,67 +622,32 @@ async function main(): Promise<void> {
   // Etapa 4: Instalação Visual Assistida do Ollama no Windows
   renderProgressBar(
     70,
-    "Etapa 4/6: Verificação e Instalação Automática do Ollama para Windows",
-    `Verificando binário ollama.exe ou instalando via winget (Ollama.Ollama) / ${OLLAMA_INSTALLER_URL}`
+    "Etapa 4/6: Verificação e Instalação Automática do Motor Gemma 4 Vulkan (llama-server.exe)",
+    `Verificando binário llama-server.exe em ~/.openbot/gemma-vulkan/bin ou instalando automaticamente de ${LLAMA_VULKAN_ZIP_URL}`
   );
 
-  if (process.platform === "win32" && !args.includes("--skip-ollama")) {
-    const checkOllama = spawnSync("where", ["ollama"], { encoding: "utf8" });
-    if (checkOllama.status !== 0) {
-      console.log("   -> Ollama não encontrado. Iniciando instalação assistida via Winget...");
-      const wingetRes = spawnSync(
-        "winget",
-        [
-          "install",
-          "--id",
-          "Ollama.Ollama",
-          "-e",
-          "--accept-package-agreements",
-          "--accept-source-agreements"
-        ],
-        { stdio: "inherit" }
-      );
-      if (wingetRes.status !== 0) {
-        console.log("   -> Baixando instalador oficial OllamaSetup.exe via PowerShell...");
-        const tempInstaller = path.join(os.tmpdir(), "OllamaSetup.exe");
-        spawnSync(
-          "powershell.exe",
-          [
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-Command",
-            `Invoke-WebRequest -Uri '${OLLAMA_INSTALLER_URL}' -OutFile '${tempInstaller}' -UseBasicParsing; Start-Process -FilePath '${tempInstaller}' -ArgumentList '/SILENT','/NORESTART' -Wait`
-          ],
-          { stdio: "inherit" }
-        );
-      }
-    } else {
-      console.log(`   -> Ollama já instalado: ${checkOllama.stdout.trim().split(/\r?\n/)[0]}`);
-    }
+  const skipLlmInstall = args.includes("--skip-ollama") || args.includes("--skip-llm");
+  if (process.platform === "win32" && !skipLlmInstall) {
+    const resolvedServerExe = await ensureLlamaServerBinaryInstalled();
+    console.log(`   -> Motor llama-server pronto em: ${resolvedServerExe}`);
   }
 
   // Etapa 5: Inicialização do Servidor Local e Pull do Modelo Adaptativo
   renderProgressBar(
     88,
-    `Etapa 5/6: Download do Modelo Local Adaptativo (${OLLAMA_MODEL})`,
-    "Iniciando serviço local em http://127.0.0.1:11434 e baixando pesos quantizados..."
+    `Etapa 5/6: Provisionamento Automático do Modelo Local (${LOCAL_MODEL}) & Boot (127.0.0.1:8080)`,
+    "Verificando/baixando gemma-4-E2B-it-Q4_0.gguf e iniciando servidor local llama-server em http://127.0.0.1:8080/v1..."
   );
 
-  if (process.platform === "win32" && !args.includes("--skip-ollama")) {
-    spawnSync(
-      "powershell.exe",
-      [
-        "-NoProfile",
-        "-Command",
-        "Start-Process -FilePath 'ollama' -ArgumentList 'serve' -WindowStyle Hidden -ErrorAction SilentlyContinue"
-      ],
-      { stdio: "ignore" }
-    );
-    spawnSync("ollama", ["pull", OLLAMA_MODEL], { stdio: "inherit" });
+  if (process.platform === "win32" && !skipLlmInstall) {
+    const resolvedModelPath = await ensureGemmaModelWeightsInstalled();
+    console.log(`   -> Pesos GGUF do Gemma 4 E2B IT prontos em: ${resolvedModelPath}`);
+    const started = await ensureLocalGemmaServerStarted();
+    console.log(`   -> Servidor Gemma 4 E2B IT (http://127.0.0.1:8080/v1): ${started ? "ONLINE" : "Aguardando inicialização"}`);
   }
 
   // Etapa 6: Criação do Manifesto Local e Atalho na Área de Trabalho
+  const { runtimeDir, serverExe, modelPath } = resolveGemmaRuntimePaths();
   const setupManifestPath = path.join(installDir, "azflow-setup-manifest.json");
   fs.writeFileSync(
     setupManifestPath,
@@ -477,9 +659,14 @@ async function main(): Promise<void> {
         unifiedBinary: true,
         preconfiguredLocalModel: true,
         localModel: {
-          providerId: "ollama-local",
-          endpoint: "http://127.0.0.1:11434/v1",
-          model: OLLAMA_MODEL,
+          providerId: AZ_FLOW_BOT_CONFIG.localModel.providerId,
+          endpoint: AZ_FLOW_BOT_CONFIG.localModel.baseUrl,
+          model: LOCAL_MODEL,
+          modelFile: AZ_FLOW_BOT_CONFIG.localModel.modelFile,
+          runtimeBackend: AZ_FLOW_BOT_CONFIG.localModel.runtimeBackend,
+          runtimeDir,
+          serverExe,
+          modelPath,
           hardwareProfile
         },
         oauthPkce: {
@@ -509,6 +696,12 @@ async function main(): Promise<void> {
   );
 
   createWindowsDesktopShortcut(installDir);
+  try {
+    const targetInstalledExe = path.join(installDir, "OpenBot-AzFlow-Windows-Setup-x64.exe");
+    if (path.resolve(process.execPath) !== path.resolve(targetInstalledExe)) {
+      fs.copyFileSync(process.execPath, targetInstalledExe);
+    }
+  } catch {}
 
   renderProgressBar(
     100,

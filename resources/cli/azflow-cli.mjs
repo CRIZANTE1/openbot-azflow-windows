@@ -407,12 +407,82 @@ function runMcpServer(db) {
   });
 }
 
-export function runCli(argv = process.argv.slice(2)) {
+export async function checkLocalGemmaHealth(endpoint = process.env.OPENBOT_LOCAL_LLM_BASE_URL || "http://127.0.0.1:8080/v1") {
+  const rootUrl = endpoint.replace(/\/v1\/?$/, "");
+  const gemmaRoot = path.join(os.homedir(), ".openbot", "gemma-vulkan");
+  const serverExe = path.join(gemmaRoot, "bin", "llama-server.exe");
+  const modelPath = path.join(gemmaRoot, "models", "gemma-4-E2B-it-Q4_0.gguf");
+  let online = false;
+  let loadedModels = [];
+  try {
+    const res = await fetch(`${rootUrl}/v1/models`, { signal: AbortSignal.timeout(2000) });
+    if (res.ok) {
+      const json = await res.json();
+      online = true;
+      loadedModels = (json.data || json.models || []).map((m) => m.id || m.name).filter(Boolean);
+    }
+  } catch {}
+  return {
+    ok: true,
+    provider: "local-gemma",
+    endpoint,
+    defaultModel: process.env.OPENBOT_LOCAL_LLM_MODEL || "gemma-4-E2B-it",
+    modelFile: "gemma-4-E2B-it-Q4_0.gguf",
+    online,
+    loadedModels,
+    binaryExists: fs.existsSync(serverExe),
+    modelExists: fs.existsSync(modelPath),
+    runtimeDir: gemmaRoot
+  };
+}
+
+export async function runCli(argv = process.argv.slice(2)) {
   const cmd = argv[0] || "status";
   const db = ensureDatabase();
 
   if (cmd === "mcp") {
     runMcpServer(db);
+    return;
+  }
+
+  if (cmd === "llm-check") {
+    const health = await checkLocalGemmaHealth();
+    console.log(JSON.stringify(health, null, 2));
+    db.close();
+    return;
+  }
+
+  if (cmd === "ask") {
+    const promptText = argv.slice(1).join(" ").trim() || "Explique em 1 frase o papel do Arquiteto de Fluxos Azure.";
+    const endpoint = process.env.OPENBOT_LOCAL_LLM_BASE_URL || "http://127.0.0.1:8080/v1";
+    const model = process.env.OPENBOT_LOCAL_LLM_MODEL || "gemma-4-E2B-it";
+    const res = await fetch(`${endpoint.replace(/\/$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model,
+        messages: [
+          {
+            role: "system",
+            content: "Você é o Arquiteto de Fluxos Azure do OpenBot AzFlow Windows. Responda de forma objetiva em português do Brasil."
+          },
+          { role: "user", content: promptText }
+        ],
+        chat_template_kwargs: { enable_thinking: false },
+        temperature: 0.0,
+        max_tokens: 256
+      }),
+      signal: AbortSignal.timeout(30000)
+    });
+    if (!res.ok) {
+      console.error(`Local Gemma HTTP ${res.status}: ${await res.text()}`);
+      db.close();
+      process.exit(1);
+    }
+    const data = await res.json();
+    const reply = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || "";
+    console.log(JSON.stringify({ ok: true, model, endpoint, reply: reply.trim() }, null, 2));
+    db.close();
     return;
   }
 
@@ -425,12 +495,15 @@ export function runCli(argv = process.argv.slice(2)) {
           preconfiguredLocalModel: true,
           bootLoadedSkillsCount: 0,
           banner:
-            "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434) • Agente Único: Arquiteto de Fluxos Azure • 40 Fluxos em Grafo SQLite • 18 Skills Sob Demanda",
+            "🟢 MODELO LOCAL PRÉ-CONFIGURADO (Gemma 4 E2B • 127.0.0.1:8080) • Agente Único: Arquiteto de Fluxos Azure • 40 Fluxos em Grafo SQLite • 18 Skills Sob Demanda",
           mode: "single-agent-locked",
           localModel: {
-            provider: "ollama-local",
-            endpoint: "http://127.0.0.1:11434/v1",
-            defaultModel: "qwen2.5-coder:1.5b",
+            provider: "local-gemma",
+            endpoint: process.env.OPENBOT_LOCAL_LLM_BASE_URL || "http://127.0.0.1:8080/v1",
+            defaultModel: process.env.OPENBOT_LOCAL_LLM_MODEL || "gemma-4-E2B-it",
+            modelFile: "gemma-4-E2B-it-Q4_0.gguf",
+            runtimeBackend: "llama.cpp Vulkan (GPU)",
+            runtimeDir: path.join(os.homedir(), ".openbot", "gemma-vulkan"),
             windowsMinVersion: "Windows 10 22H2 (Build 19045+) / Windows 11 64-bit"
           },
           sqliteGraph: {
@@ -608,10 +681,10 @@ export function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
-  console.log("Usage: azflow-cli <status|flows|graph|blocks|skills|skill|guardrails|auth|az|mcp>");
+  console.log("Usage: azflow-cli <status|llm-check|ask|flows|graph|blocks|skills|skill|guardrails|auth|az|mcp>");
   db.close();
 }
 
 if (process.env.AZFLOW_CLI_LIBRARY_MODE !== "1") {
-  runCli();
+  await runCli();
 }

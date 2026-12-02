@@ -1,12 +1,12 @@
 <div align="center">
 
-# ⚡ OpenBot AzFlow Windows (`v1.1.0-azflow`)
+# ⚡ OpenBot AzFlow Windows (`v2.1.0-azflow`)
 
 **Agente Único Open-Source para Criação, Validação em Grafo SQLite e Publicação de Fluxos no Azure & Power Platform (Windows 10 22H2+ / Windows 11 x64)**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
 [![Windows x64](https://img.shields.io/badge/Windows-10_22H2%2B_%7C_11_x64-0078D6?logo=windows)](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/tag/v1.1.0-azflow)
-[![Local AI: Ollama](https://img.shields.io/badge/Modelo_Local-Ollama_127.0.0.1:11434-10b981)](https://ollama.com)
+[![Local AI: Gemma 4 E2B](https://img.shields.io/badge/Modelo_Local-Gemma_4_E2B_127.0.0.1:8080-10b981)](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF)
 [![SQLite Flow Graph](https://img.shields.io/badge/SQLite_Graph-40_Fluxos_%7C_995_N%C3%B3s_%7C_982_Arestas-3b82f6)](./resources/flow-scripts/az-flows-graph-catalog.json)
 [![Skills: Lazy + Re-Trigger](https://img.shields.io/badge/Skills_Sob_Demanda-0_no_Boot_%7C_18_Indexadas-8b5cf6)](./resources/flow-skills/index.json)
 [![LGPD Compliant](https://img.shields.io/badge/LGPD-Lei_13.709%2F2018_%7C_100%25_Local-10b981)](./src/backend/flow-bot/flow-lgpd-and-setup.ts)
@@ -23,9 +23,9 @@ O **OpenBot AzFlow Windows** é uma distribuição desktop e CLI open-source (**
 
 Diferente de assistentes genéricos, o **OpenBot AzFlow** opera sob **6 pilares arquiteturais rígidos**:
 
-1. **🟢 Pré-Configurado Nativamente como Modelo Local (`ollama-local`):**
-   - Já nasce pré-configurado para rodar localmente no Windows via **Ollama (`http://127.0.0.1:11434/v1`)** com modelos ultra-leves (`qwen2.5-coder:1.5b` / `gemma2:2b`).
-   - Se o usuário não tiver o Ollama instalado no Windows, o instalador **exibe feedback visual passo a passo**, instala o Ollama automaticamente e baixa o modelo local para a pessoa.
+1. **🟢 Pré-Configurado Nativamente como Modelo Local (`local-gemma`):**
+   - Já nasce pré-configurado para rodar localmente no Windows via **Gemma 4 E2B IT (`http://127.0.0.1:8080/v1`)** usando `llama-server.exe` Vulkan (`gemma-4-E2B-it-Q4_0.gguf`).
+   - Se o usuário não tiver o runtime ou o modelo instalado no Windows, o executável **exibe feedback visual passo a passo**, baixa/extrai automaticamente o `llama-server.exe`, baixa os pesos `gemma-4-E2B-it-Q4_0.gguf` e inicia o servidor em background.
    - O topo do painel exibe um **Badge Permanente** deixando explícito que o processamento está ocorrendo em **Modo Modelo Local**.
 2. **🔒 Painel Kiosk Single-Agent Sem Login (100% SQLite Local):**
    - Abre diretamente na conversa com o **Agente Único (`Arquiteto de Fluxos Azure`)**, sem exigir conta na nuvem nem login para abrir o painel.
@@ -56,7 +56,7 @@ Baixe os binários prontos para **Windows 10 (Versão 22H2 / Build 19045+) e Win
 
 | Arquivo | Tamanho | Descrição |
 | :--- | :--- | :--- |
-| **[`OpenBot-AzFlow-Windows-Setup-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Setup-x64.exe)** | `112 MB` | **Instalador Executável Windows x64:** Apresenta o termo LGPD, barra de progresso visual (Etapas 1 a 6), instala automaticamente o Ollama para Windows, baixa o modelo `qwen2.5-coder:1.5b` e provisiona o banco SQLite local. |
+| **[`OpenBot-AzFlow-Windows-Setup-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Setup-x64.exe)** | `112 MB` | **Instalador Executável Windows x64:** Apresenta o termo LGPD, barra de progresso visual (Etapas 1 a 6), instala automaticamente o `llama-server.exe` (Vulkan), baixa o modelo `gemma-4-E2B-it-Q4_0.gguf`, inicia o servidor em `127.0.0.1:8080` e provisiona o banco SQLite local. |
 | **[`azflow-cli-win-x64.exe`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/azflow-cli-win-x64.exe)** | `112 MB` | **CLI & Servidor MCP Standalone Windows x64:** Binário único contendo os 40 fluxos em grafo, 18 skills sob demanda, 8 blocos modulares, Guardrails e filtro LGPD. |
 | **[`OpenBot-AzFlow-Windows-Portable-x64.zip`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/OpenBot-AzFlow-Windows-Portable-x64.zip)** | `1.2 MB` | **Pacote Portátil Completo:** Código-fonte, scripts PowerShell, catálogo dos 40 fluxos, 18 skills e banco SQLite pré-populado. |
 | **[`az-flow-graph.db`](https://github.com/CRIZANTE1/openbot-azflow-windows/releases/download/v1.1.0-azflow/az-flow-graph.db)** | `1.8 MB` | **Banco SQLite 3 (WAL):** Pré-populado com as 6 tabelas do Grafo (`40 fluxos`, `995 nós`, `982 arestas`, `18 skills`, `8 blocos`). |
@@ -69,7 +69,7 @@ Baixe os binários prontos para **Windows 10 (Versão 22H2 / Build 19045+) e Win
 ```mermaid
 flowchart TD
     subgraph WINDOWS_UI ["🖥️ Painel Windows Single-Agent (Sem Login • 100% SQLite Local)"]
-        B0["🟢 Badge Fixo: MODELO LOCAL PRÉ-CONFIGURADO (Ollama 127.0.0.1:11434)"]
+        B0["🟢 Badge Fixo: MODELO LOCAL PRÉ-CONFIGURADO (Gemma 4 E2B • 127.0.0.1:8080)"]
         U1["Chat Único: Arquiteto de Fluxos Azure"] --> G1["FlowGuardrailEngine (Filtro Determinístico)"]
         U2["Visualizador Mermaid + Botão 'Confirmar Diagrama & Publicar'"]
         U3["🛡️ Central LGPD: Consentimento + Anonimizador PII + Art. 18 Exclusão"]
@@ -78,7 +78,7 @@ flowchart TD
     subgraph LOCAL_AI ["🧠 Motor Local & Regra de Porte (<= 8 Nós vs > 8 Nós)"]
         G1 -->|"Assunto = Fluxos Azure"| R1{"Porte do Fluxo?"}
         G1 -.->|"Criar Agente / Conectar MCP / Fora de Escopo"| X1["🚫 Bloqueio Imediato"]
-        R1 -->|"Consulta de Grafo ou Fluxo Pequeno (<= 8 nós)"| L1["Ollama Windows Local (qwen2.5-coder:1.5b / gemma2:2b)"]
+        R1 -->|"Consulta de Grafo ou Fluxo Pequeno (<= 8 nós)"| L1["Gemma 4 E2B IT Local (llama-server Vulkan 127.0.0.1:8080)"]
         R1 -->|"Novo Fluxo Grande (> 8 nós)"| A1["⚡ Opção de API Externa (Com Filtro PII LGPD)"]
     end
 

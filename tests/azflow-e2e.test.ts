@@ -54,39 +54,46 @@ function collectRepoFiles(dir: string): string[] {
   return out;
 }
 
-describe("OpenBot AzFlow Windows v2.0 — Suíte Automatizada Completa (Unit + Integration + CLI E2E + MCP + LGPD + Security)", () => {
-  it("1. [Config & Single-Agent Lock + Seleção Adaptativa de LLM] valida Modelo Local pré-configurado e seleção 1.5b vs 3b por RAM/GPU", () => {
+describe("OpenBot AzFlow Windows v2.1 — Suíte Automatizada Completa (Unit + Integration + CLI E2E + MCP + LGPD + Security)", () => {
+  it("1. [Config & Single-Agent Lock + Seleção Adaptativa Gemma 4 E2B] valida Modelo Local pré-configurado (local-gemma 127.0.0.1:8080) e perfil adaptativo por RAM/GPU", () => {
     const cfg = getAzFlowBotConfig();
     expect(cfg.preconfiguredLocalModel).toBe(true);
     expect(cfg.executionModeBanner).toContain("MODELO LOCAL PRÉ-CONFIGURADO");
-    expect(cfg.localModel.providerId).toBe("ollama-local");
-    expect(cfg.localModel.baseUrl).toBe("http://127.0.0.1:11434/v1");
+    expect(cfg.localModel.providerId).toBe("local-gemma");
+    expect(cfg.localModel.baseUrl).toBe("http://127.0.0.1:8080/v1");
+    expect(cfg.localModel.defaultModel).toBe("gemma-4-E2B-it");
+    expect(cfg.localModel.modelFile).toBe("gemma-4-E2B-it-Q4_0.gguf");
     expect(cfg.localModel.autoInstallOnWindows).toBe(true);
     expect(cfg.localModel.autoPullModelOnBoot).toBe(true);
+    expect(cfg.localModel.installerUrl).toContain("llama.cpp/releases/download");
+    expect(cfg.localModel.modelDownloadUrl).toContain("gemma-4-E2B-it-Q4_0.gguf");
     expect(cfg.singleAgentLock.enabled).toBe(true);
     expect(cfg.singleAgentLock.agentId).toBe("az-flow-architect");
     expect(cfg.singleAgentLock.allowCreateAgent).toBe(false);
     expect(cfg.singleAgentLock.allowConnectMcp).toBe(false);
     expect(cfg.singleAgentLock.requireAppLogin).toBe(false);
 
-    // Melhoria #6: Seleção adaptativa de modelo conforme RAM / GPU
+    // Seleção adaptativa do perfil Gemma 4 E2B conforme RAM / GPU
     const lowRam = selectOptimalLocalModelForHardware({
       totalMemBytes: 8 * 1024 ** 3,
       hasDedicatedGpu: false
     });
-    expect(lowRam.recommendedModel).toBe("qwen2.5-coder:1.5b");
+    expect(lowRam.recommendedModel).toBe("gemma-4-E2B-it");
+    expect(lowRam.recommendedContextSize).toBe(2048);
 
     const highRam = selectOptimalLocalModelForHardware({
       totalMemBytes: 16 * 1024 ** 3,
       hasDedicatedGpu: false
     });
-    expect(highRam.recommendedModel).toBe("qwen2.5-coder:3b");
+    expect(highRam.recommendedModel).toBe("gemma-4-E2B-it");
+    expect(highRam.recommendedContextSize).toBe(4096);
 
     const dedicatedGpu = selectOptimalLocalModelForHardware({
       totalMemBytes: 8 * 1024 ** 3,
       hasDedicatedGpu: true
     });
-    expect(dedicatedGpu.recommendedModel).toBe("qwen2.5-coder:3b");
+    expect(dedicatedGpu.recommendedModel).toBe("gemma-4-E2B-it");
+    expect(dedicatedGpu.recommendedContextSize).toBe(4096);
   });
 
   it("2. [SQLite Flow Graph] popula 40 fluxos (995 nós, 982 arestas), 18 skills e 8 blocos modulares com input_schema_json", () => {

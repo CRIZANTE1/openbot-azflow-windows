@@ -122,7 +122,7 @@ export function getOllamaVisualSetupSteps(
       id: "lgpd_consent",
       title: "1. Termo de Privacidade LGPD & Consentimento Local",
       description:
-        "Confirma processamento 100% local (Zero Telemetria) e autoriza instalação local do runtime Ollama.",
+        "Confirma processamento 100% local (Zero Telemetria) e autoriza uso do runtime Gemma 4 E2B IT (llama-server).",
       percent: 10
     },
     {
@@ -134,23 +134,23 @@ export function getOllamaVisualSetupSteps(
     },
     {
       id: "ollama_binary_install",
-      title: "3. Instalação Visual Assistida do Ollama para Windows",
+      title: "3. Verificação do Motor Local Gemma 4 Vulkan (llama-server.exe)",
       description:
-        "Instala o pacote oficial Ollama.Ollama (Winget / OllamaSetup.exe) com barra de progresso visível.",
+        "Localiza ou provisiona o servidor llama.cpp Vulkan em ~/.openbot/gemma-vulkan/bin/llama-server.exe.",
       percent: 50
     },
     {
       id: "ollama_service_start",
-      title: "4. Inicialização do Servidor Local (127.0.0.1:11434)",
+      title: "4. Inicialização do Servidor Local Gemma 4 (127.0.0.1:8080)",
       description:
-        "Inicia o serviço Ollama local em loopback estrito (sem exposição à rede externa).",
+        "Inicia o servidor llama-server local em loopback estrito (http://127.0.0.1:8080/v1, sem exposição à rede externa).",
       percent: 65
     },
     {
       id: "model_pull_progress",
-      title: "5. Download do Modelo Local Ultra-Leve (qwen2.5-coder:1.5b)",
+      title: "5. Validação dos Pesos Locais Gemma 4 E2B IT (gemma-4-E2B-it-Q4_0.gguf)",
       description:
-        "Baixa os pesos quantizados (~980 MB) com feedback visual de porcentagem e taxa de transferência.",
+        "Valida os pesos quantizados GGUF Q4_0 do Gemma 4 E2B IT usados pelo OpenBot local.",
       percent: 85
     },
     {
