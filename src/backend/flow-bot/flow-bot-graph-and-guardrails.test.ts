@@ -75,7 +75,7 @@ describe("OpenBot AzFlow Windows — Pre-Configured Local Model, SQLite Flow Gra
       expect(stats.nodesCount).toBe(995);
       expect(stats.edgesCount).toBe(982);
       expect(stats.skillsCount).toBe(18);
-      expect(stats.blocksCount).toBe(8);
+      expect(stats.blocksCount).toBe(9);
 
       const smallFlows = db
         .prepare(`SELECT COUNT(*) AS count FROM az_flows WHERE complexity_tier = 'small'`)

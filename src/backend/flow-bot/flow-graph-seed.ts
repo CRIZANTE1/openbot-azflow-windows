@@ -316,6 +316,52 @@ export const MODULAR_FLOW_BLOCKS: readonly AzFlowBlockRow[] = Object.freeze([
         }
       }
     })
+  },
+  {
+    block_id: "action-sharepoint-update-mirrored-file",
+    block_kind: "action",
+    category: "sharepoint",
+    title: "Atualizar arquivo espelhado no SharePoint (Sincronizado com Python Local)",
+    connector_id: "shared_sharepointonline",
+    operation_id: "UpdateFile",
+    summary:
+      "[ACTION] Atualiza arquivo no SharePoint Online conectado ao espelho Python em tempo real na máquina local (shared_sharepointonline::UpdateFile)",
+    wdl_template_json: JSON.stringify({
+      type: "OpenApiConnection",
+      runAfter: {},
+      inputs: {
+        host: {
+          apiId: "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+          connectionName: "shared_sharepointonline",
+          operationId: "UpdateFile"
+        },
+        parameters: {
+          dataset: "https://enterprise.sharepoint.com/sites/Automacao",
+          id: "/Documentos Compartilhados/Integracoes/placas_motoristas.txt",
+          body: "@outputs('step_2_action_invoke_copilot_agent')?['body/reply']"
+        }
+      }
+    }),
+    input_schema_json: JSON.stringify([
+      {
+        key: "sharepointSiteUrl",
+        label: "URL do Site SharePoint",
+        type: "url",
+        defaultValue: "https://enterprise.sharepoint.com/sites/Automacao"
+      },
+      {
+        key: "sharepointFilePath",
+        label: "Caminho do Arquivo no SharePoint",
+        type: "text",
+        defaultValue: "/Documentos Compartilhados/Integracoes/placas_motoristas.txt"
+      },
+      {
+        key: "localMirrorPath",
+        label: "Caminho do Arquivo Local Espelhado (.txt / .csv)",
+        type: "text",
+        defaultValue: "C:\\OpenBot\\Espelho\\placas_motoristas.txt"
+      }
+    ])
   }
 ]);
 

@@ -35,7 +35,8 @@ const ALLOWED_FLOW_DOMAIN_PATTERNS = [
   /\b(fluxo|fluxos|flow|flows|power\s*automate|azure|logic\s*apps|dataverse|sharepoint)\b/i,
   /\b(email|e-mail|outlook|teams|aviso|avisos|alerta|alertas|cobranca|cobrança|planner)\b/i,
   /\b(agente\s*ia|copilot\s*studio|ocr|pdf|multa|multas|compliance|CORP|CORP|operacional|epi|nr)\b/i,
-  /\b(diagrama|mermaid|grafo|no|nós|nodes|edges|skill|skills|deploy|publicar|login)\b/i
+  /\b(diagrama|mermaid|grafo|no|nós|nodes|edges|skill|skills|deploy|publicar|login)\b/i,
+  /\b(espelho|mirror|sincronizar|arquivo\s+local|pasta\s+local|txt|placa|motorista|watch)\b/i
 ];
 
 export function evaluateFlowBotGuardrail(userPrompt: string): FlowGuardrailDecision {

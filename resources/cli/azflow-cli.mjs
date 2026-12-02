@@ -354,7 +354,7 @@ function runMcpServer(db) {
                 {
                   name: "azflow_status",
                   description:
-                    "Retorna status do Agente Unico AzFlow, modelo local Ollama e estatisticas do grafo SQLite.",
+                    "Retorna status do Agente Unico AzFlow, modelo local Gemma 4 E2B IT (127.0.0.1:8080) e estatisticas do grafo SQLite.",
                   inputSchema: { type: "object", properties: {} }
                 },
                 {
@@ -364,6 +364,24 @@ function runMcpServer(db) {
                   inputSchema: {
                     type: "object",
                     properties: { query: { type: "string" } }
+                  }
+                },
+                {
+                  name: "azflow_sharepoint_mirror",
+                  description:
+                    "Conecta, lista ou sincroniza espelhos em tempo real entre arquivos locais (.txt, .csv) e o SharePoint via motor Python.",
+                  inputSchema: {
+                    type: "object",
+                    required: ["action"],
+                    properties: {
+                      action: { type: "string", enum: ["bind", "list", "sync", "unbind"] },
+                      localPath: { type: "string" },
+                      siteUrl: { type: "string" },
+                      folderPath: { type: "string" },
+                      remoteFileName: { type: "string" },
+                      remoteMirrorPath: { type: "string" },
+                      id: { type: "string" }
+                    }
                   }
                 }
               ]
@@ -381,6 +399,31 @@ function runMcpServer(db) {
               result: {
                 content: [{ type: "text", text: JSON.stringify(stats, null, 2) }]
               }
+            }) + "\n"
+          );
+        } else if (name === "azflow_sharepoint_mirror") {
+          const args = req.params?.arguments || {};
+          const pyScript = path.join(REPO_ROOT, "scripts", "sharepoint-file-mirror.py");
+          const act = String(args.action || "list");
+          const pyArgs = [pyScript, act];
+          if (act === "bind") {
+            pyArgs.push("--local", String(args.localPath || ""));
+            if (args.siteUrl) pyArgs.push("--site", String(args.siteUrl));
+            if (args.folderPath) pyArgs.push("--folder", String(args.folderPath));
+            if (args.remoteFileName) pyArgs.push("--remote-name", String(args.remoteFileName));
+            if (args.remoteMirrorPath) pyArgs.push("--remote-mirror-path", String(args.remoteMirrorPath));
+            if (args.id) pyArgs.push("--id", String(args.id));
+          } else if (act === "sync" && args.id) {
+            pyArgs.push("--id", String(args.id));
+          } else if (act === "unbind" && args.id) {
+            pyArgs.push("--id", String(args.id));
+          }
+          const out = execFileSync("python", pyArgs, { encoding: "utf8" }).trim();
+          process.stdout.write(
+            JSON.stringify({
+              jsonrpc: "2.0",
+              id: req.id,
+              result: { content: [{ type: "text", text: out }] }
             }) + "\n"
           );
         } else {
@@ -482,6 +525,16 @@ export async function runCli(argv = process.argv.slice(2)) {
     const data = await res.json();
     const reply = data?.choices?.[0]?.message?.content || data?.choices?.[0]?.message?.reasoning_content || "";
     console.log(JSON.stringify({ ok: true, model, endpoint, reply: reply.trim() }, null, 2));
+    db.close();
+    return;
+  }
+
+  if (cmd === "mirror") {
+    const pyScript = path.join(REPO_ROOT, "scripts", "sharepoint-file-mirror.py");
+    const subArgs = argv.slice(1);
+    if (subArgs.length === 0) subArgs.push("list");
+    const out = execFileSync("python", [pyScript, ...subArgs], { encoding: "utf8" });
+    console.log(out.trim());
     db.close();
     return;
   }
@@ -681,7 +734,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
-  console.log("Usage: azflow-cli <status|llm-check|ask|flows|graph|blocks|skills|skill|guardrails|auth|az|mcp>");
+  console.log("Usage: azflow-cli <status|llm-check|ask|mirror|flows|graph|blocks|skills|skill|guardrails|auth|az|mcp>");
   db.close();
 }
 

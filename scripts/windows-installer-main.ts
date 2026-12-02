@@ -20,17 +20,22 @@ import {
   generatePkcePair,
   getBootSkillState,
   LGPD_COMPLIANCE_POLICY,
+  listSharePointFileMirrors,
   MODULAR_FLOW_BLOCKS,
   openFlowGraphDatabase,
   redactLgpdPersonalData,
+  registerSharePointFileMirror,
+  removeSharePointFileMirror,
+  resolveSharePointMirrorPythonScriptPath,
   resolveUserConnectionsForFlow,
   seedFlowGraphDatabase,
   selectOptimalLocalModelForHardware,
   simulateFlowDryRun,
+  syncSharePointFileMirrorOnce,
   verifyDeployPermission
 } from "../src/backend/flow-bot/index.ts";
 
-const VERSION = "2.1.0-azflow";
+const VERSION = "2.2.0-azflow";
 const LLAMA_VULKAN_ZIP_URL = AZ_FLOW_BOT_CONFIG.localModel.installerUrl;
 const GEMMA4_GGUF_URL = AZ_FLOW_BOT_CONFIG.localModel.modelDownloadUrl;
 const MIN_VALID_GGUF_BYTES = 2_000_000_000;
@@ -39,6 +44,7 @@ const CLI_SUBCOMMANDS = new Set([
   "status",
   "llm-check",
   "ask",
+  "mirror",
   "flows",
   "graph",
   "skills",
@@ -455,6 +461,53 @@ async function handleCliCommand(argv: string[]): Promise<void> {
     return;
   }
 
+  if (cmd === "mirror") {
+    const action = argv[1] || "list";
+    if (action === "list") {
+      const mirrors = listSharePointFileMirrors();
+      console.log(JSON.stringify({ ok: true, count: mirrors.length, mirrors }, null, 2));
+      return;
+    }
+    if (action === "bind") {
+      const localPath = argv[2];
+      if (!localPath) {
+        console.error("Usage: mirror bind <localPath> [--site <url>] [--folder <folderPath>] [--remote-name <name>] [--remote-mirror-path <path>]");
+        process.exit(1);
+      }
+      const getFlag = (name: string) => {
+        const idx = argv.indexOf(name);
+        return idx >= 0 && argv[idx + 1] ? argv[idx + 1] : undefined;
+      };
+      const res = registerSharePointFileMirror({
+        localPath,
+        siteUrl: getFlag("--site"),
+        folderPath: getFlag("--folder"),
+        remoteFileName: getFlag("--remote-name"),
+        remoteMirrorPath: getFlag("--remote-mirror-path"),
+        bridgeUrl: getFlag("--bridge-url")
+      });
+      console.log(JSON.stringify(res, null, 2));
+      return;
+    }
+    if (action === "sync") {
+      const targetId = argv[2];
+      console.log(JSON.stringify(syncSharePointFileMirrorOnce(targetId), null, 2));
+      return;
+    }
+    if (action === "unbind" || action === "remove") {
+      const targetId = argv[2] || "";
+      console.log(JSON.stringify(removeSharePointFileMirror(targetId), null, 2));
+      return;
+    }
+    if (action === "watch") {
+      const pyScript = resolveSharePointMirrorPythonScriptPath();
+      const extraArgs = argv.slice(2);
+      spawnSync("python", [pyScript, "watch", ...extraArgs], { stdio: "inherit" });
+      return;
+    }
+    return;
+  }
+
   if (cmd === "dry-run") {
     const slugOrId = argv[1] || "flow-21-transactional-email-dispatcher";
     const db = openFlowGraphDatabase(":memory:");
@@ -598,9 +651,17 @@ async function main(): Promise<void> {
   const dataDir = path.join(installDir, "data");
   const scriptsDir = path.join(installDir, "resources", "flow-scripts");
   const skillsDir = path.join(installDir, "resources", "flow-skills");
+  const pyScriptsDir = path.join(installDir, "scripts");
   fs.mkdirSync(dataDir, { recursive: true });
   fs.mkdirSync(scriptsDir, { recursive: true });
   fs.mkdirSync(skillsDir, { recursive: true });
+  fs.mkdirSync(pyScriptsDir, { recursive: true });
+  try {
+    const srcMirrorPy = path.resolve(import.meta.dir, "sharepoint-file-mirror.py");
+    if (fs.existsSync(srcMirrorPy)) {
+      fs.copyFileSync(srcMirrorPy, path.join(pyScriptsDir, "sharepoint-file-mirror.py"));
+    }
+  } catch {}
 
   fs.writeFileSync(
     path.join(scriptsDir, "az-flows-graph-catalog.json"),

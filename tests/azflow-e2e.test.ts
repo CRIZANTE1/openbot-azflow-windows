@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "bun:test";
 import {
@@ -24,11 +25,13 @@ import {
   protectTokenSecret,
   purgeUserLocalDataLgpd,
   redactLgpdPersonalData,
+  registerSharePointFileMirror,
   resolveUserConnectionsForFlow,
   seedFlowGraphDatabase,
   selectOptimalLocalModelForHardware,
   simulateFlowDryRun,
   startLocalOAuthLoopbackServer,
+  syncSharePointFileMirrorOnce,
   unprotectTokenSecret,
   verifyDeployPermission
 } from "../src/backend/flow-bot/index.ts";
@@ -96,7 +99,7 @@ describe("OpenBot AzFlow Windows v2.1 — Suíte Automatizada Completa (Unit + I
     expect(dedicatedGpu.recommendedContextSize).toBe(4096);
   });
 
-  it("2. [SQLite Flow Graph] popula 40 fluxos (995 nós, 982 arestas), 18 skills e 8 blocos modulares com input_schema_json", () => {
+  it("2. [SQLite Flow Graph] popula 40 fluxos (995 nós, 982 arestas), 18 skills e 9 blocos modulares com input_schema_json", () => {
     const db = openFlowGraphDatabase(":memory:");
     try {
       const tables = listFlowGraphTableNames(db);
@@ -114,7 +117,7 @@ describe("OpenBot AzFlow Windows v2.1 — Suíte Automatizada Completa (Unit + I
       expect(stats.nodesCount).toBe(995);
       expect(stats.edgesCount).toBe(982);
       expect(stats.skillsCount).toBe(18);
-      expect(stats.blocksCount).toBe(8);
+      expect(stats.blocksCount).toBe(9);
 
       const blockWithInputs = MODULAR_FLOW_BLOCKS.find(
         (b) => b.block_id === "action-send-email-html"
@@ -489,6 +492,68 @@ describe("OpenBot AzFlow Windows v2.1 — Suíte Automatizada Completa (Unit + I
       const content = fs.readFileSync(file, "utf8");
       expect(forbiddenNames.test(content)).toBe(false);
       expect(forbiddenSecrets.test(content)).toBe(false);
+    }
+  });
+
+  it("14. [SharePoint <-> Local File Python Mirror] compõe fluxo Outlook -> IA -> SharePoint UpdateFile e sincroniza espelho .txt via Python", () => {
+    const db = openFlowGraphDatabase(":memory:");
+    try {
+      seedFlowGraphDatabase(db);
+      const composed = composeCommonFlowFromBlocks(db, {
+        slug: "email-placa-sharepoint-mirror-txt",
+        displayName: "Extrair Placa e Nome do E-mail para TXT Espelhado no SharePoint",
+        category: "sharepoint",
+        blockIds: [
+          "trigger-outlook-new-email",
+          "action-invoke-copilot-agent",
+          "action-sharepoint-update-mirrored-file"
+        ]
+      });
+      expect(composed.ok).toBe(true);
+      expect(composed.nodeCount).toBe(3);
+      const wdl = compileGraphToPowerAutomateWdl(db, "email-placa-sharepoint-mirror-txt");
+      expect(wdl?.connectionReferences.shared_sharepointonline).toBeDefined();
+    } finally {
+      db.close();
+    }
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "azflow-sp-mirror-"));
+    try {
+      const localTxt = path.join(tmpDir, "local", "placas_motoristas.txt");
+      const remoteSpTxt = path.join(tmpDir, "sharepoint", "placas_motoristas.txt");
+      fs.mkdirSync(path.dirname(remoteSpTxt), { recursive: true });
+      fs.writeFileSync(remoteSpTxt, "PLACA: ABC-1D23 | MOTORISTA: JOAO SILVA\n", "utf8");
+
+      // 1. Bind & Pull from SharePoint to Local via TypeScript + Python
+      const reg = registerSharePointFileMirror({
+        localPath: localTxt,
+        remoteMirrorPath: remoteSpTxt,
+        stateDir: tmpDir
+      });
+      expect(reg.ok).toBe(true);
+
+      const syncPull = syncSharePointFileMirrorOnce(reg.mirror.id, tmpDir);
+      expect(syncPull.results[0]?.action).toBe("pulled_from_sharepoint");
+      expect(fs.readFileSync(localTxt, "utf8")).toContain("ABC-1D23");
+
+      // 2. Edit Local .txt -> Push to SharePoint via Python watch script
+      fs.appendFileSync(localTxt, "PLACA: XYZ-9K88 | MOTORISTA: MARIA SOUZA\n", "utf8");
+      const pyScript = path.join(REPO_ROOT, "scripts", "sharepoint-file-mirror.py");
+      const pyWatch = spawnSync(
+        "python",
+        [pyScript, "watch", "--interval", "0.2", "--max-cycles", "1"],
+        {
+          encoding: "utf8",
+          env: { ...process.env, AZFLOW_MIRROR_STATE_DIR: tmpDir }
+        }
+      );
+      expect(pyWatch.status).toBe(0);
+      const watchJson = JSON.parse(pyWatch.stdout);
+      expect(watchJson.ok).toBe(true);
+      expect(watchJson.events[0]?.action).toBe("pushed_to_sharepoint");
+      expect(fs.readFileSync(remoteSpTxt, "utf8")).toContain("XYZ-9K88");
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });

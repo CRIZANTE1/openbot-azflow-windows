@@ -7,3 +7,4 @@ export * from "./flow-guardrail-engine.js";
 export * from "./flow-lgpd-and-setup.js";
 export * from "./flow-skill-runner.js";
 export * from "./power-automate-connection-resolver.js";
+export * from "./sharepoint-file-mirror.js";
